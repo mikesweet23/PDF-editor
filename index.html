@@ -115,6 +115,39 @@ svg.i{fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke
 .sym-row{display:flex;align-items:center;gap:6px;font-size:12.5px;color:var(--muted);flex-wrap:wrap}
 .sym-row .pbtn.on{background:var(--navy);color:#fff;border-color:var(--navy)}
 .sym-row input[type=range]{flex:1;min-width:70px}
+.sym-orient{display:flex;gap:8px;align-items:center}
+.sym-sub{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.6px;color:var(--heading);margin-bottom:-4px}
+.sym-orient canvas{width:62px;height:62px;flex:0 0 62px;background:#fff;border:1px solid var(--border);border-radius:8px}
+.sym-orient-ctl{display:flex;flex-direction:column;gap:6px;min-width:0}
+.sym-orient .pbtn{padding:3px 5px;font-size:12px}
+.sym-orient .sym-row{flex-wrap:nowrap;gap:4px}
+.sym-ang input{width:52px;border:1px solid var(--border);border-radius:6px;padding:3px 5px;background:var(--field);color:var(--text)}
+.pbtn[aria-pressed=true]{background:var(--navy);color:#fff;border-color:var(--navy)}
+.layers{position:absolute;top:10px;right:10px;width:min(300px,calc(100% - 20px));max-height:min(60%,460px);background:var(--panel);color:var(--text);border:1px solid var(--border);border-radius:12px;box-shadow:0 12px 34px rgba(0,0,0,.22);display:flex;flex-direction:column;z-index:6;overflow:hidden;font-size:12.5px}
+.layers[hidden]{display:none}
+.layers-head{display:flex;align-items:center;gap:8px;padding:7px 8px 7px 12px;border-bottom:1px solid var(--border)}
+.layers-head b{flex:1;color:var(--heading);font-size:13.5px}
+.layers-all{display:flex;gap:4px;align-items:center;color:var(--muted);cursor:pointer}
+.layers.collapsed .layers-list,.layers.collapsed .layers-help{display:none}
+.layers.collapsed .layers-head{border-bottom:0}
+.layers.collapsed #layersToggle{transform:rotate(-90deg)}
+.layers-list{list-style:none;margin:0;padding:4px;overflow-y:auto;overscroll-behavior:contain;flex:1}
+.layers,.layers *{touch-action:pan-y}
+.lyr{display:flex;align-items:center;gap:6px;padding:5px 6px;border-radius:7px;cursor:pointer;border:1px solid transparent}
+.lyr:hover{background:var(--bg)}
+.lyr.on{background:var(--accent-soft);border-color:var(--accent)}
+.lyr .n{font-size:10.5px;color:var(--muted);width:18px;text-align:right;flex:0 0 auto}
+.lyr .dot{width:11px;height:11px;border-radius:50%;border:1px solid rgba(0,0,0,.25);flex:0 0 auto}
+.lyr .t{flex:1;min-width:0;display:flex;flex-direction:column;line-height:1.2}
+.lyr .t b{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lyr .t small{color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lyr button{border:1px solid var(--border);background:var(--field);color:var(--text);border-radius:6px;width:26px;height:24px;padding:0;font-size:12px;line-height:1;flex:0 0 auto}
+.lyr button:hover{background:var(--bg)}
+.lyr button:disabled{opacity:.35}
+.lyr button.del{color:var(--danger);border-color:var(--danger-line)}
+body.touch-ui .lyr button{width:32px;height:32px}
+.layers-help{margin:0;padding:6px 10px;border-top:1px solid var(--border);color:var(--muted);font-size:11.5px}
+@media (max-width:600px){ .layers{top:auto;bottom:10px;right:10px;max-height:40%;width:min(250px,calc(100% - 20px))} }
 .sym-check{display:flex;gap:7px;align-items:center;font-size:12.5px;color:var(--text);cursor:pointer}
 .sym-check input{flex:0 0 auto;margin:0}
 .sym-scroll{flex:1;overflow-y:auto;overscroll-behavior:contain;padding:2px 12px 12px}
@@ -353,6 +386,7 @@ body.touch-ui .sym-btn{min-height:80px}
     <button class="pbtn" data-rot="-90" title="Rotate 90° anticlockwise">⟲ 90°</button><button class="pbtn" data-rot="-15" title="Rotate 15° anticlockwise ( [ )">⟲ 15°</button><button class="pbtn" data-rot="15" title="Rotate 15° clockwise ( ] )">⟳ 15°</button><button class="pbtn" data-rot="90" title="Rotate 90° clockwise">⟳ 90°</button>
     <span id="pAngleWrap"><input type="number" id="pAngle" step="1" min="-180" max="180" title="Angle in degrees" style="width:62px;border:1px solid var(--border);border-radius:6px;padding:4px 6px;background:var(--field);color:var(--text)">°</span>
   </span>
+  <span class="prop" data-p="flip">Flip <button class="pbtn" id="pFlipX" title="Mirror along the pipe – reverses the flow direction (F)">⇋ Reverse</button><button class="pbtn" id="pFlipY" title="Mirror across the pipe – puts the actuator, stem or drain on the other side (Shift+F)">⇅ Other side</button></span>
   <span id="propHint"></span>
   <div class="spacer"></div>
   <span class="prop" data-p="paste"><button class="pbtn" id="btnPaste" title="Paste (Ctrl+V). With the mouse over the drawing, Ctrl+V pastes where the pointer is.">Paste</button></span>
@@ -384,13 +418,27 @@ body.touch-ui .sym-btn{min-height:80px}
     <div class="sym-tools">
       <input type="search" id="symSearch" placeholder="Search, e.g. valve, pump, sensor" aria-label="Search symbols">
       <div class="sym-row">Pipe runs <button class="pbtn on" data-symdir="0" title="Horizontal pipe">⟷ Horizontal</button><button class="pbtn" data-symdir="90" title="Vertical pipe">↕ Vertical</button></div>
+      <div class="sym-sub">Rotate &amp; flip</div>
+      <div class="sym-orient">
+        <canvas id="symPreview" width="120" height="120" title="How the next symbol will be placed"></canvas>
+        <div class="sym-orient-ctl">
+          <div class="sym-row"><button class="pbtn" data-symrot="-90" title="Rotate 90° anticlockwise">⟲90°</button><button class="pbtn" data-symrot="-15" title="Rotate 15° anticlockwise ( [ )">⟲15°</button><button class="pbtn" data-symrot="15" title="Rotate 15° clockwise ( ] )">⟳15°</button><button class="pbtn" data-symrot="90" title="Rotate 90° clockwise">⟳90°</button></div>
+          <div class="sym-row">Angle <span class="sym-ang"><input type="number" id="symAngle" step="1" min="-180" max="180" title="Angle in degrees" aria-label="Symbol angle">°</span></div>
+          <div class="sym-row"><button class="pbtn" id="symFlipX" aria-pressed="false" title="Flip along the pipe – reverses the flow direction (F)">⇋ Reverse</button><button class="pbtn" id="symFlipY" aria-pressed="false" title="Flip across the pipe – puts the actuator, stem or drain on the other side (Shift+F)">⇅ Other side</button></div>
+        </div>
+      </div>
       <label class="sym-check"><input type="checkbox" id="symAutoTag"><span>Number tags automatically (IV1, IV2, P1…)</span></label>
       <label class="sym-check"><input type="checkbox" id="symSched"><span>Add a valve &amp; component schedule to the drawing</span></label>
       <label class="sym-check"><input type="checkbox" id="symShowIds"><span>Show tags &amp; schedule (whole document)</span></label>
       <div class="sym-row">Size <button type="button" class="lw-btn" id="symSizeDown" title="Smaller symbols" aria-label="Smaller symbols">−</button><input type="range" id="symSize" aria-label="Symbol size"><button type="button" class="lw-btn" id="symSizeUp" title="Bigger symbols" aria-label="Bigger symbols">+</button><input type="number" class="size-num" id="symSizeNum" step="5" title="Type an exact symbol size" aria-label="Symbol size value"><span>%</span></div>
     </div>
     <div class="sym-scroll" id="symGrid"></div>
-    <p class="sym-help">Pick a symbol, then click on the pipework to place it – keep clicking to add more. <b>[</b> <b>]</b> rotate, colours are in the bar above.</p>
+    <p class="sym-help">Pick a symbol, then click on the pipework to place it – keep clicking to add more. <b>[</b> <b>]</b> rotate, <b>F</b> reverse, <b>Shift+F</b> other side. Colours are in the bar above.</p>
+  </div>
+  <div id="layersPanel" class="layers" hidden>
+    <div class="layers-head"><b id="layersTitle">Layers</b><label class="layers-all" id="layersAllWrap" title="List every markup on this page, not just the ones overlapping the selection"><input type="checkbox" id="layersAll"> All</label><button class="sym-x" id="layersToggle" title="Hide / show the layers list" aria-label="Collapse layers">▾</button></div>
+    <ol id="layersList" class="layers-list"></ol>
+    <p class="layers-help" id="layersHelp"></p>
   </div>
   <div id="welcome">
     <div class="welcome-card">
@@ -567,7 +615,7 @@ const HINTS = {
   whiteout:'Drag to cover part of the drawing. Then add text on top to “edit” it.',
   movearea:'Drag a box around the part of the drawing to move – then drag it to its new position.',
   edittext:'Click a word or line of text in the drawing to change it. The old text is whited out and you type the new text in its place.',
-  eraser:'Drag over lines and marks to rub them out. Set the eraser size with the Line slider.',
+  eraser:'Drag over lines and marks to rub them out. Pick what to rub out in the Layers list (top right). Set the eraser size with the Line slider.',
   calibrate:'Drag along a dimension you know (e.g. a gridline span), then type its real length. Alt = any angle.',
   measure:'Drag to measure. Snaps to 0°/45°/90° and to markup end points – hold Alt for any angle.',
   run:'Click points along a run (45°/90° – Alt for any angle); double-click or Enter to finish.',
@@ -765,7 +813,7 @@ function textBlock(c, a, x, y, fontPx, opts){
 /* ---------- HVAC symbol library ----------
    Each symbol is drawn in its own units: the pipe runs along y = 0 and the
    insertion point (where you click) is (0,0). b = [x0, y0, x1, y1] bounds. */
-function symKit(c, col){
+function symKit(c, col, fx, fy){
   const W = '#ffffff';
   const poly = (pts, close = true, fill = W) => { c.beginPath(); pts.forEach((p, i) => i ? c.lineTo(p[0], p[1]) : c.moveTo(p[0], p[1])); if (close) c.closePath(); if (fill){ c.fillStyle = fill; c.fill(); } c.stroke(); };
   const K = {
@@ -775,7 +823,7 @@ function symKit(c, col){
     rect: (x, y, w, h, fill = W) => poly([[x,y],[x+w,y],[x+w,y+h],[x,y+h]], true, fill),
     rrect: (x, y, w, h, r) => { roundRect(c, x, y, w, h, r); c.fillStyle = W; c.fill(); c.stroke(); },
     bow: (w = 1, h = 0.6) => { poly([[-w,-h],[-w,h],[0,0]]); poly([[w,-h],[w,h],[0,0]]); },
-    txt: (str, x, y, size) => { c.save(); c.scale(0.01, 0.01); c.fillStyle = col; c.font = `bold ${size*100}px ${FONT}`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(str, x*100, y*100 + size*6); c.restore(); },
+    txt: (str, x, y, size) => { c.save(); c.translate(x, y + size*0.06); c.scale(fx ? -0.01 : 0.01, fy ? -0.01 : 0.01); c.fillStyle = col; c.font = `bold ${size*100}px ${FONT}`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(str, 0, 0); c.restore(); },   // text is never mirrored
     arr: (x1, y1, x2, y2, hs = 0.3) => { K.ln(x1, y1, x2, y2); const a = Math.atan2(y2-y1, x2-x1); poly([[x2,y2],[x2-hs*Math.cos(a-0.45), y2-hs*Math.sin(a-0.45)],[x2-hs*Math.cos(a+0.45), y2-hs*Math.sin(a+0.45)]], true, col); },
     tee: () => K.circ(0, 0, 0.1, col),
     act: label => { K.ln(0, 0, 0, -0.85); K.rect(-0.48, -1.45, 0.96, 0.6); K.txt(label, 0, -1.15, label.length > 1 ? 0.36 : 0.44); },
@@ -932,7 +980,11 @@ const SERVICES = [
   {id:'other', n:'Other (no label)', c:'#000000', dash:'solid', lbl:''},
 ];
 const SERVICE_BY_ID = Object.fromEntries(SERVICES.map(x => [x.id, x]));
-function symScaleOrigin(a){ const def = SYM_BY_ID[a.sym], [x,y,w] = box(a.pts), [x0,y0,x1] = def ? def.b : [0,0,1]; const k = w/(x1-x0 || 1); return {k, o:[x - x0*k, y - y0*k]}; }
+/* Flipping: fx mirrors a symbol along its pipe (reverses it), fy mirrors it across the pipe (puts the
+   actuator, stem or drain on the other side). Both mirror about the pipe point, so it stays on the pipe. */
+const flipB = (b, fx, fy) => { let [x0,y0,x1,y1] = b; if (fx) [x0, x1] = [-x1, -x0]; if (fy) [y0, y1] = [-y1, -y0]; return [x0,y0,x1,y1]; };
+const symB = a => { const def = SYM_BY_ID[a.sym]; return def ? flipB(def.b, a.fx, a.fy) : [0,0,1,1]; };
+function symScaleOrigin(a){ const [x,y,w] = box(a.pts), [x0,y0,x1] = symB(a); const k = w/(x1-x0 || 1); return {k, o:[x - x0*k, y - y0*k]}; }
 /* Valve & component schedule: a table drawn on the page that lists every
    HVAC symbol on that page (symbol, description, quantity, tags). It is
    anchored by its top-right corner and rebuilds itself on every redraw. */
@@ -1065,8 +1117,23 @@ function ensureSchedule(page){
   return true;
 }
 function makeSym(id, p, rot){
-  const def = SYM_BY_ID[id], s = unitOf(cur())*22*(S.symSize || 1), [x0,y0,x1,y1] = def.b;
-  return {id:uid(), type:'sym', sym:id, pts:[[p[0]+x0*s, p[1]+y0*s], [p[0]+x1*s, p[1]+y1*s]], rot:rot || 0, style:{...S.styles.sym}, tag:''};
+  const def = SYM_BY_ID[id], s = unitOf(cur())*22*(S.symSize || 1), fx = !!S.symFlipX, fy = !!S.symFlipY, [x0,y0,x1,y1] = flipB(def.b, fx, fy);
+  const a = {id:uid(), type:'sym', sym:id, pts:[[p[0]+x0*s, p[1]+y0*s], [p[0]+x1*s, p[1]+y1*s]], rot:rot || 0, style:{...S.styles.sym}, tag:''};
+  if (fx) a.fx = true; if (fy) a.fy = true;
+  return a;
+}
+// mirror a placed symbol in place (about its pipe point)
+function flipSym(a, axis){
+  if (a.type !== 'sym' || !SYM_BY_ID[a.sym]) return;
+  const {k, o} = symScaleOrigin(a);
+  if (axis === 'x') a.fx = !a.fx; else a.fy = !a.fy;
+  if (!a.fx) delete a.fx; if (!a.fy) delete a.fy;
+  const [x0,y0,x1,y1] = symB(a);
+  a.pts = [[o[0] + x0*k, o[1] + y0*k], [o[0] + x1*k, o[1] + y1*k]];
+}
+function flipSel(axis){
+  const list = selAnns().filter(a => a.type === 'sym'); if (!list.length) return;
+  checkpoint(); list.forEach(a => flipSym(a, axis)); markDirty(); updateProps();
 }
 function drawSymTag(c, a, page){
   const u = unitOf(page), f = (a.style.fs || 9)*u*1.6, b = box(a.pts);
@@ -1091,6 +1158,36 @@ function applyRot(c, a){ if (isRot(a)){ const [cx,cy] = rotCenter(a); c.translat
 
 /* ---------- Annotation renderer (shared by screen + export) ---------- */
 function drawAnn(c, a, page){
+  if (((a.erase && a.erase.length) || a._live) && drawErased(c, a, page)) return;
+  drawAnnPlain(c, a, page);
+}
+/* Rubbing out one layer: the markup is drawn on its own scratch canvas, the eraser strokes cut through it
+   (and nothing else), then it is copied onto the page. Strokes are kept relative to the markup, so they
+   move and rotate with it. */
+let layerCv = null;
+function drawErased(c, a, page){
+  const T = c.getTransform(), u = unitOf(page), m = u*45 + ((a.style && a.style.lw) || 2)*u*2;
+  let wb; try { wb = annWorldBox(a); } catch (err) { return false; }
+  const cs = [[wb[0]-m, wb[1]-m], [wb[2]+m, wb[1]-m], [wb[2]+m, wb[3]+m], [wb[0]-m, wb[3]+m]].map(q => [T.a*q[0] + T.c*q[1] + T.e, T.b*q[0] + T.d*q[1] + T.f]);
+  const W = c.canvas.width, H = c.canvas.height;
+  const x0 = Math.max(0, Math.floor(Math.min(...cs.map(q => q[0])))), y0 = Math.max(0, Math.floor(Math.min(...cs.map(q => q[1]))));
+  const x1 = Math.min(W, Math.ceil(Math.max(...cs.map(q => q[0])))), y1 = Math.min(H, Math.ceil(Math.max(...cs.map(q => q[1]))));
+  if (x1 <= x0 || y1 <= y0) return true;   // off screen
+  if (!layerCv) layerCv = document.createElement('canvas');
+  if (layerCv.width < x1-x0 || layerCv.height < y1-y0 || layerCv.width*layerCv.height > (x1-x0)*(y1-y0)*4 + 4e6){ layerCv.width = x1-x0; layerCv.height = y1-y0; }
+  const o = layerCv.getContext('2d');
+  o.setTransform(1,0,0,1,0,0); o.globalCompositeOperation = 'source-over'; o.clearRect(0, 0, layerCv.width, layerCv.height);
+  o.setTransform(T.a, T.b, T.c, T.d, T.e - x0, T.f - y0);
+  drawAnnPlain(o, a, page);
+  o.globalCompositeOperation = 'destination-out'; o.globalAlpha = 1; o.setLineDash([]); o.strokeStyle = o.fillStyle = '#000'; o.lineCap = o.lineJoin = 'round';
+  const stroke = (P, lw) => { o.lineWidth = lw*u; if (P.length === 1){ o.beginPath(); o.arc(P[0][0], P[0][1], lw*u/2, 0, Math.PI*2); o.fill(); } else { pathPts(o, P); o.stroke(); } };
+  for (const e of (a.erase || [])){ o.save(); applyRot(o, a); o.translate(a.pts[0][0], a.pts[0][1]); stroke(e.pts, e.lw || 8); o.restore(); }
+  if (a._live && a._live.pts.length) stroke(a._live.pts, a._live.style.lw || 8);
+  o.globalCompositeOperation = 'source-over';
+  c.save(); c.setTransform(1,0,0,1,0,0); c.globalAlpha = 1; c.drawImage(layerCv, 0, 0, x1-x0, y1-y0, x0, y0, x1-x0, y1-y0); c.restore();
+  return true;
+}
+function drawAnnPlain(c, a, page){
   if (a.type === 'patch'){ c.save(); c.fillStyle = '#fff'; c.fillRect(...a.src); c.restore(); }
   c.save(); applyRot(c, a); drawAnnBody(c, a, page); c.restore();
   if (a.type === 'cloud' && a.pts[2] && (a.text || a._editing)) drawCloudNote(c, a, page);
@@ -1193,8 +1290,9 @@ function drawAnnBody(c, a, page){
       const def = SYM_BY_ID[a.sym]; if (!def) break;
       const {k, o} = symScaleOrigin(a);
       c.translate(o[0], o[1]); c.scale(k, k); c.setLineDash([]);
+      if (a.fx || a.fy) c.scale(a.fx ? -1 : 1, a.fy ? -1 : 1);
       c.strokeStyle = c.fillStyle = st.color; c.lineWidth = Math.max((st.lw || 2)*u/k, 0.02); c.lineJoin = 'round'; c.lineCap = 'round';
-      def.d(symKit(c, st.color));
+      def.d(symKit(c, st.color, a.fx, a.fy));
       break; }
     case 'image': {
       const im = S.imgCache[a.asset]; const b = box(P);
@@ -1478,9 +1576,16 @@ function draw(){
   ctx.setTransform(dpr*z, 0, 0, dpr*z, dpr*S.ox, dpr*S.oy);
   ctx.save(); ctx.shadowColor = 'rgba(0,0,0,.35)'; ctx.shadowBlur = 14/z*dpr; ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, W, H); ctx.restore();
   if (page.bg && page.bgRot === page.rot){ ctx.imageSmoothingQuality = 'high'; ctx.drawImage(page.bg, 0, 0, W, H); }
+  if (S.drawing && S.drawing._target === 'bg') drawAnn(ctx, S.drawing, page);   // rubbing out the drawing only: under the markups
   for (const a of page.anns) drawAnn(ctx, a, page);
   drawFooter(ctx, page);
-  if (S.drawing){ if (S.drawing.type === 'pipe' && S.drawing.style.pair) pipePair(S.drawing, page).forEach(x => drawAnn(ctx, x, page)); else drawAnn(ctx, S.drawing, page); }
+  { // the layer being rubbed out, and the one under the pointer in the layers list
+    const ids = [S.layerHover, S.tool === 'eraser' && S.eraseTarget].filter(x => x && x !== 'all' && x !== 'bg');
+    ids.forEach((id, i) => { const a = page.anns.find(x => x.id === id); if (!a) return; const b = annBBox(a), pad = 6/z;
+      ctx.save(); applyRot(ctx, a); ctx.strokeStyle = i === 0 && id === S.layerHover ? '#ef6c00' : '#c62828'; ctx.lineWidth = 1.5/z; ctx.setLineDash([3/z, 3/z]); ctx.strokeRect(b[0]-pad, b[1]-pad, b[2]+pad*2, b[3]+pad*2); ctx.restore(); });
+  }
+  if (S.drawing && S.drawing._target && S.drawing._target !== 'all'){ /* shown in its layer */ }
+  else if (S.drawing){ if (S.drawing.type === 'pipe' && S.drawing.style.pair) pipePair(S.drawing, page).forEach(x => drawAnn(ctx, x, page)); else drawAnn(ctx, S.drawing, page); }
   if (S.tool === 'symbols' && S.hover && !S.drag && SYM_BY_ID[S.sym]){ const g = makeSym(S.sym, S.hover, S.symRot); g.style.opacity = 0.5; drawAnn(ctx, g, page); }
   if (S.tool === 'edittext' && S.hoverTxt && S.hoverTxt.page === page){
     const L = S.hoverTxt.L, cs = textLineCorners(L, -L.h*0.08, L.w + L.h*0.08, -0.32, 1.0);
@@ -1963,11 +2068,12 @@ function setTool(t){
   if (t === 'signature' && !curSig()) setTimeout(openSignatureModal, 0);
   $('#symPanel').hidden = t !== 'symbols'; S.hover = null; S.hoverTxt = null;
   if (t === 'edittext' && S.doc) { if (S.doc.type !== 'pdf') toast('Edit text works on PDF drawings. On images, use White-out (W) and then Text (T).', 5000); else textLinesNow(cur()); }
-  if (t === 'symbols') renderSymGrid();
+  if (t === 'symbols'){ renderSymGrid(); syncSymDir(); }
+  if (t !== 'eraser') S.eraseTarget = 'all';
   if (['measure','run','area'].includes(t) && cur() && !cur().mm) toast('This page has no scale yet – click “No scale” at the bottom (or the ruler tool) to set one.', 5000);
   updateProps(); updateHint(); render();
 }
-function cancelDrawing(){ S.drawing = null; S.snap = null; render(); }
+function cancelDrawing(){ if (S.doc) S.doc.pages.forEach(p => p.anns.forEach(a => delete a._live)); S.drawing = null; S.snap = null; render(); }
 
 function onDown(e){
   if (!S.doc) return;
@@ -2029,7 +2135,15 @@ function onDown(e){
     if (t === 'callout') S.drawing.text = '';
     render(); return;
   }
-  if (FREE_TOOLS.has(t)){ S.drawing = {id:uid(), type:t, pts:[q], style, _tool:t}; return; }
+  if (FREE_TOOLS.has(t)){
+    S.drawing = {id:uid(), type:t, pts:[q], style, _tool:t};
+    if (t === 'eraser'){
+      const tg = eraseTargetAnn(page);
+      S.drawing._target = tg ? tg.id : (S.eraseTarget === 'bg' ? 'bg' : 'all');
+      if (tg) tg._live = S.drawing;
+    }
+    return;
+  }
   if (CLICK_TOOLS.has(t)){ S.pendingClick = {id:e.pointerId}; return; }   // point is added on release, so a second finger can still pan/zoom
   if (t === 'edittext'){ editPdfTextAt(p, e.pointerType); return; }
   if (t === 'text'){
@@ -2309,7 +2423,15 @@ function onUp(e){
   const page = cur();
   if (FREE_TOOLS.has(d.type)){
     S.drawing = null;
-    if (d.pts.length > 1){ checkpoint(); delete d._tool; page.anns.push(d); S.sel = null; markDirty(); }
+    const tg = d._target && d._target !== 'all' && d._target !== 'bg' ? page.anns.find(x => x.id === d._target) : null;
+    if (tg) delete tg._live;
+    if (d.pts.length > 1){
+      checkpoint(); delete d._tool;
+      if (tg){ (tg.erase || (tg.erase = [])).push({lw:d.style.lw || 8, pts:d.pts.map(q => { const L = toLocal(tg, q); return [L[0] - tg.pts[0][0], L[1] - tg.pts[0][1]]; })}); }
+      else if (d._target === 'bg'){ delete d._target; page.anns.unshift(d); }
+      else { delete d._target; page.anns.push(d); }
+      S.sel = null; markDirty(); renderLayers();
+    }
     render(); return;
   }
   if (CLICK_TOOLS.has(d.type)) return;
@@ -2503,10 +2625,12 @@ function updateProps(){
   if (sel && sel.type === 'schedule' && document.activeElement !== $('#pNote')) $('#pNote').value = sel.note ?? DEFAULT_SCHED_NOTE;
   if (!sel && t && t.type === 'pipe'){ show.add('pair'); if (S.styles.pipe.pair) show.add('pgap'); $('#pPair').value = S.styles.pipe.pair || ''; $('#pGap').value = String(S.styles.pipe.gap || 8); }
   { const sy = firstSelSym(); if (sy){ show.add('symscale'); if (symSelCtl) symSelCtl.show(symPct(sy)); } }
+  if (selAnns().some(a => a.type === 'sym')) show.add('flip');
   if (sel && sel.type === 'sym'){ show.add('tag'); if (document.activeElement !== $('#pTag')) $('#pTag').value = sel.tag || ''; }
   $('#pAngleWrap').hidden = !(sel && ROT_TYPES.has(sel.type));
   syncAngle();
   $$('#props .prop').forEach(el => el.hidden = !show.has(el.dataset.p));
+  renderLayers();
   $('#propHint').textContent = !t ? (S.tool === 'select' ? 'Select a markup to change its colour, size or text.' : S.tool === 'calibrate' ? 'Drag along a known dimension.' : '') : (sel && sel.type === 'patch' ? 'Drag to reposition the moved area. Delete to put it back.' : '');
   if (!t) return;
   const st = t.style;
@@ -2624,7 +2748,7 @@ let lwCtl = null, fsCtl = null, symSelCtl = null;
 const symPct = a => Math.round(symScaleOrigin(a).k / (unitOf(cur())*22) * 1000) / 10;
 function setSymPct(a, pct){
   const def = SYM_BY_ID[a.sym]; if (!def) return;
-  const {o} = symScaleOrigin(a), k = unitOf(cur())*22*pct/100, [x0,y0,x1,y1] = def.b;
+  const {o} = symScaleOrigin(a), k = unitOf(cur())*22*pct/100, [x0,y0,x1,y1] = symB(a);
   a.pts = [[o[0] + x0*k, o[1] + y0*k], [o[0] + x1*k, o[1] + y1*k]];
 }
 function showLw(v){ if (lwCtl) lwCtl.show(v); }
@@ -3066,7 +3190,118 @@ function renderSymGrid(){
   }
   if (!grid.children.length) grid.innerHTML = '<p class="muted">No symbols match that search.</p>';
 }
-function syncSymDir(){ const deg = Math.round((S.symRot || 0)*180/Math.PI); $$('[data-symdir]').forEach(b => b.classList.toggle('on', (+b.dataset.symdir === 0 && deg === 0) || (+b.dataset.symdir === 90 && Math.abs(deg) === 90))); }
+function syncSymDir(){
+  const deg = Math.round((S.symRot || 0)*180/Math.PI);
+  $$('[data-symdir]').forEach(b => b.classList.toggle('on', (+b.dataset.symdir === 0 && deg === 0) || (+b.dataset.symdir === 90 && Math.abs(deg) === 90)));
+  if (document.activeElement !== $('#symAngle')) $('#symAngle').value = deg;
+  $('#symFlipX').setAttribute('aria-pressed', S.symFlipX ? 'true' : 'false');
+  $('#symFlipY').setAttribute('aria-pressed', S.symFlipY ? 'true' : 'false');
+  drawSymPreview();
+}
+// the panel preview: the picked symbol as it will be placed (rotation and flips)
+function drawSymPreview(){
+  const cv = $('#symPreview'), def = SYM_BY_ID[S.sym]; if (!cv) return;
+  const c = cv.getContext('2d'); c.setTransform(1,0,0,1,0,0); c.clearRect(0, 0, cv.width, cv.height); if (!def) return;
+  const [x0,y0,x1,y1] = flipB(def.b, S.symFlipX, S.symFlipY), r = S.symRot || 0;
+  const R = Math.max(...[[x0,y0],[x1,y0],[x1,y1],[x0,y1]].map(q => Math.hypot(q[0], q[1])), 1.2), k = (cv.width/2 - 10)/R;
+  c.save(); c.translate(cv.width/2, cv.height/2); c.rotate(r);
+  c.strokeStyle = '#b8c2d0'; c.lineWidth = 1.5; c.setLineDash([4, 4]); c.beginPath(); c.moveTo(-cv.width, 0); c.lineTo(cv.width, 0); c.stroke(); c.setLineDash([]);
+  c.scale(k, k); if (S.symFlipX || S.symFlipY) c.scale(S.symFlipX ? -1 : 1, S.symFlipY ? -1 : 1);
+  const col = S.styles.sym.color || '#000';
+  c.strokeStyle = c.fillStyle = col; c.lineWidth = 3/k; c.lineJoin = 'round'; c.lineCap = 'round';
+  def.d(symKit(c, col, S.symFlipX, S.symFlipY)); c.restore();
+}
+function setSymRot(r){ S.symRot = normAng(r); syncSymDir(); render(); }
+function toggleSymFlip(axis){ if (axis === 'x') S.symFlipX = !S.symFlipX; else S.symFlipY = !S.symFlipY; syncSymDir(); render(); }
+
+/* ---------- Layers panel ----------
+   With markups selected it lists the layers stacked at that spot (top first) so the one on top or the
+   one underneath can be picked, moved up or down, rubbed out or deleted. With the eraser it chooses what
+   the eraser rubs out: everything, only the drawing underneath, or a single markup. */
+S.eraseTarget = 'all'; S.layerHover = null;
+try { S.layersCollapsed = localStorage.getItem('adi.layersCollapsed') === '1'; } catch (err) {}
+const boxesOverlap = (a, b, m = 0) => a[0] <= b[2]+m && a[2] >= b[0]-m && a[1] <= b[3]+m && a[3] >= b[1]-m;
+function eraseTargetAnn(page){ const id = S.eraseTarget; if (!page || !id || id === 'all' || id === 'bg') return null; const a = page.anns.find(x => x.id === id); if (!a){ S.eraseTarget = 'all'; return null; } return a; }
+function safeBox(a){ try { return annWorldBox(a); } catch (err) { const xs = a.pts.map(q => q[0]), ys = a.pts.map(q => q[1]); return [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)]; } }
+function layerLabel(a, page){
+  let d = a.type === 'sym' ? [a.tag, a.style.size].filter(Boolean).join(' · ') : a.type === 'stamp' ? a.stamp : (a.sigLabel || a.text || '');
+  if (!d) { try { d = annValue(a, page) || ''; } catch (err) { d = ''; } }
+  d = String(d).replace(/\s+/g, ' ').trim(); if (d.length > 40) d = d.slice(0, 39) + '…';
+  if (a.erase && a.erase.length) d = (d ? d + ' · ' : '') + 'rubbed out';
+  return d;
+}
+const layerName = a => a.type === 'sym' && SYM_BY_ID[a.sym] ? SYM_BY_ID[a.sym].s : typeName(a);
+const layerDot = a => esc((a.style && a.style.color && a.type !== 'patch' && a.type !== 'eraser') ? a.style.color : '#fff');
+// the markups to list: those overlapping the selection (or all of them)
+function layerCandidates(page){
+  const vis = page.anns.filter(a => !(a.type === 'schedule' && idsHidden()));
+  if (S.tool === 'eraser' || $('#layersAll').checked) return vis;
+  const sel = selAnns(); if (!sel.length) return [];
+  const bs = sel.map(safeBox), u = unitOf(page)*2, ids = new Set(sel.map(a => a.id));
+  return vis.filter(a => ids.has(a.id) || bs.some(b => boxesOverlap(safeBox(a), b, u)));
+}
+function renderLayers(){
+  const el = $('#layersPanel'); if (!el) return;
+  const page = cur(), erasing = S.tool === 'eraser';
+  const show = !!page && (erasing || (S.tool === 'select' && selAnns().length > 0));
+  el.hidden = !show; if (!show){ if (S.layerHover){ S.layerHover = null; render(); } return; }
+  el.classList.toggle('collapsed', !!S.layersCollapsed);
+  $('#layersAllWrap').hidden = erasing;
+  const list = layerCandidates(page), idx = new Map(page.anns.map((a, i) => [a.id, i])), selSet = new Set(selIds());
+  const rows = [];
+  if (erasing){
+    eraseTargetAnn(page);
+    $('#layersTitle').textContent = 'Rub out on';
+    const opt = (id, name, sub) => `<li class="lyr ${S.eraseTarget === id ? 'on' : ''}" data-et="${id}"><span class="t"><b>${name}</b><small>${sub}</small></span></li>`;
+    rows.push(opt('all', 'Everything', 'Covers the drawing and any markups under it'));
+    rows.push(opt('bg', 'Drawing only', 'Rubs out the drawing, leaves your markups'));
+    list.slice().reverse().filter(a => a.type !== 'eraser' && a.type !== 'schedule').forEach(a => rows.push(`<li class="lyr ${S.eraseTarget === a.id ? 'on' : ''}" data-et="${a.id}" data-id="${a.id}"><span class="n">${idx.get(a.id) + 1}</span><span class="dot" style="background:${layerDot(a)}"></span><span class="t"><b>${esc(layerName(a))}</b><small>${esc(layerLabel(a, page))}</small></span></li>`));
+    $('#layersHelp').textContent = 'Pick a layer, then drag over it to rub out only that layer.';
+  } else {
+    $('#layersTitle').textContent = $('#layersAll').checked ? 'Layers on this page' : 'Layers here';
+    const top = page.anns.length - 1;
+    list.slice().reverse().forEach(a => {
+      const i = idx.get(a.id);
+      rows.push(`<li class="lyr ${selSet.has(a.id) ? 'on' : ''}" data-id="${a.id}" title="Click to select, Shift+click to add to the selection">
+        <span class="n">${i + 1}</span><span class="dot" style="background:${layerDot(a)}"></span>
+        <span class="t"><b>${esc(layerName(a))}</b><small>${esc(layerLabel(a, page))}</small></span>
+        <button data-la="up" title="Move up (in front of the layer above)" ${i >= top ? 'disabled' : ''}>▲</button><button data-la="down" title="Move down (behind the layer below)" ${i <= 0 ? 'disabled' : ''}>▼</button>${a.erase && a.erase.length ? '<button data-la="restore" title="Undo the rubbing out on this layer">↺</button>' : ''}${a.type !== 'eraser' && a.type !== 'schedule' ? '<button data-la="erase" title="Rub out part of this layer only">⌫</button>' : ''}<button data-la="del" class="del" title="Delete this layer">🗑</button>
+      </li>`);
+    });
+    $('#layersHelp').textContent = list.length > 1 ? 'Top of the list is on top. Pick the layer to keep or delete.' : 'Only one layer here. Tick All to see every layer on the page.';
+  }
+  $('#layersList').innerHTML = rows.join('');
+}
+// move a layer past the next overlapping one above (dir 1) or below (dir -1)
+function moveLayer(a, dir){
+  const page = cur(), arr = page.anns, i = arr.indexOf(a); if (i < 0) return;
+  const b = safeBox(a), m = unitOf(page)*2;
+  let j = i + dir;
+  while (j >= 0 && j < arr.length && !boxesOverlap(safeBox(arr[j]), b, m)) j += dir;
+  if (j < 0 || j >= arr.length) j = dir > 0 ? arr.length - 1 : 0;
+  if (j === i) return;
+  checkpoint(); arr.splice(i, 1); arr.splice(j, 0, a); markDirty(); updateProps(); renderMarkupList();
+}
+function bindLayers(){
+  const listEl = $('#layersList');
+  listEl.addEventListener('click', e => {
+    const li = e.target.closest('.lyr'); if (!li) return;
+    const page = cur(); if (!page) return;
+    if (li.dataset.et){ S.eraseTarget = li.dataset.et; renderLayers(); render(); return; }
+    const a = page.anns.find(x => x.id === li.dataset.id); if (!a) return;
+    const act = e.target.closest('[data-la]'); const la = act && act.dataset.la;
+    if (la === 'up' || la === 'down'){ moveLayer(a, la === 'up' ? 1 : -1); return; }
+    if (la === 'del'){ S.layerHover = null; setSelection([a.id]); deleteSel(); renderMarkupList(); render(); return; }
+    if (la === 'restore'){ checkpoint(); delete a.erase; markDirty(); updateProps(); return; }
+    if (la === 'erase'){ S.layerHover = null; setTool('eraser'); S.eraseTarget = a.id; renderLayers(); render(); toast('Rubbing out “' + typeName(a) + '” only – drag over the part to remove. Choose Everything in the list to go back.', 4500); return; }
+    if (e.shiftKey || e.ctrlKey || e.metaKey || S.multiMode){ const ids = selIds(); setSelection(ids.includes(a.id) ? ids.filter(x => x !== a.id) : ids.concat(a.id)); }
+    else setSelection([a.id]);
+  });
+  listEl.addEventListener('pointerover', e => { const li = e.target.closest('.lyr'); const id = li && li.dataset.id || null; if (id !== S.layerHover){ S.layerHover = id; render(); } });
+  listEl.addEventListener('pointerleave', () => { if (S.layerHover){ S.layerHover = null; render(); } });
+  $('#layersAll').addEventListener('change', renderLayers);
+  $('#layersToggle').onclick = () => { S.layersCollapsed = !S.layersCollapsed; try { localStorage.setItem('adi.layersCollapsed', S.layersCollapsed ? '1' : '0'); } catch (err) {} renderLayers(); };
+}
 
 /* ---------- Selection actions ---------- */
 function deleteSel(){
@@ -3163,7 +3398,11 @@ document.addEventListener('keydown', e => {
   if (e.key === '+' || e.key === '='){ zoomCenter(1.25); return; }
   if (e.key === '-' || e.key === '_'){ zoomCenter(0.8); return; }
   if (e.key === '0'){ fitPage(); return; }
-  if ((e.key === '[' || e.key === ']' || e.key === '{' || e.key === '}') && S.tool === 'symbols' && !getSel()){ e.preventDefault(); S.symRot = normAng((S.symRot || 0) + (e.key === '[' || e.key === '{' ? -1 : 1)*(e.shiftKey ? 90 : 15)*Math.PI/180); syncSymDir(); render(); return; }
+  if ((e.key === '[' || e.key === ']' || e.key === '{' || e.key === '}') && S.tool === 'symbols' && !getSel()){ e.preventDefault(); setSymRot((S.symRot || 0) + (e.key === '[' || e.key === '{' ? -1 : 1)*(e.shiftKey ? 90 : 15)*Math.PI/180); return; }
+  if ((e.key === 'f' || e.key === 'F') && !e.ctrlKey && !e.metaKey && !e.altKey){
+    if (selAnns().some(a => a.type === 'sym')){ e.preventDefault(); flipSel(e.shiftKey ? 'y' : 'x'); return; }
+    if (S.tool === 'symbols'){ e.preventDefault(); toggleSymFlip(e.shiftKey ? 'y' : 'x'); return; }
+  }
   if ((e.key === '[' || e.key === ']' || e.key === '{' || e.key === '}') && getSel()){ e.preventDefault(); rotateSelBy((e.key === '[' || e.key === '{' ? -1 : 1) * (e.shiftKey ? 90 : 15)); return; }
   if (KEYMAP[k]) setTool(KEYMAP[k]);
 });
@@ -3312,7 +3551,7 @@ function init(){
   $('#btnDel').onclick = deleteSel; $('#btnDup').onclick = duplicateSel; $('#btnCopy').onclick = () => copySel(); $('#btnPaste').onclick = () => pasteClip(null); $('#btnFront').onclick = bringFront;
   $('#sigNew').onclick = openSignatureModal;
   S.sym = 'iso'; S.symRot = 0; S.symSize = 1;
-  $('#symGrid').addEventListener('click', e => { const b = e.target.closest('[data-sym]'); if (!b) return; S.sym = b.dataset.sym; $$('#symGrid .sym-btn').forEach(x => x.classList.toggle('on', x === b)); render(); });
+  $('#symGrid').addEventListener('click', e => { const b = e.target.closest('[data-sym]'); if (!b) return; S.sym = b.dataset.sym; $$('#symGrid .sym-btn').forEach(x => x.classList.toggle('on', x === b)); drawSymPreview(); render(); });
   $('#symSearch').addEventListener('input', renderSymGrid);
   $('#symSched').checked = settings.autoSchedule !== false;
   $('#symAutoTag').checked = settings.autoTag !== false;
@@ -3324,7 +3563,13 @@ function init(){
   });
   $('#symSearch').addEventListener('keydown', e => e.stopPropagation());
   $('#symClose').onclick = () => setTool('select');
-  $$('[data-symdir]').forEach(b => b.onclick = () => { S.symRot = (+b.dataset.symdir)*Math.PI/180; syncSymDir(); });
+  $$('[data-symdir]').forEach(b => b.onclick = () => setSymRot((+b.dataset.symdir)*Math.PI/180));
+  $$('[data-symrot]').forEach(b => b.onclick = () => setSymRot((S.symRot || 0) + (+b.dataset.symrot)*Math.PI/180));
+  $('#symAngle').addEventListener('change', e => { const v = parseFloat(e.target.value); if (!isNaN(v)) setSymRot(v*Math.PI/180); });
+  $('#symAngle').addEventListener('keydown', e => e.stopPropagation());
+  $('#symFlipX').onclick = () => toggleSymFlip('x'); $('#symFlipY').onclick = () => toggleSymFlip('y');
+  bindLayers();
+  $('#pFlipX').onclick = () => flipSel('x'); $('#pFlipY').onclick = () => flipSel('y');
   $('#pSvc').innerHTML = SERVICES.map(x => `<option value="${x.id}">${esc(x.n)}</option>`).join('');
   $('#pPair').addEventListener('change', e => { S.styles.pipe.pair = e.target.value; updateProps(); updateHint(); render(); });
   $('#pGap').addEventListener('change', e => { S.styles.pipe.gap = +e.target.value; render(); });
