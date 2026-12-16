@@ -208,6 +208,8 @@ body.touch-ui .lyr button{width:32px;height:32px}
 .thumb canvas{max-width:100%;box-shadow:0 1px 4px rgba(0,0,0,.25);background:#fff}
 .thumb span{font-size:12px;color:var(--muted)}
 .row{display:flex;gap:8px;align-items:center;margin-bottom:10px}
+.page-btns{display:grid;grid-template-columns:1fr 1fr}
+.page-btns .btn{white-space:nowrap;justify-content:center}
 .field{display:block;margin-bottom:12px}
 .field>span{display:block;font-size:12px;font-weight:600;color:var(--muted);margin-bottom:4px;text-transform:uppercase;letter-spacing:.4px}
 .field input[type=text],.field input[type=date],.field input[type=number],.field select{width:100%;border:1px solid var(--border);border-radius:6px;padding:7px 8px;background:var(--field)}
@@ -356,8 +358,9 @@ body.touch-ui .sym-btn{min-height:80px}
   </div>
   <button class="hbtn" id="btnSettings" title="Settings – initials, logo, colour key"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 00.3 1.8l.1.1a2 2 0 11-2.8 2.8l-.1-.1a1.7 1.7 0 00-1.8-.3 1.7 1.7 0 00-1 1.5V21a2 2 0 11-4 0v-.1a1.7 1.7 0 00-1.1-1.5 1.7 1.7 0 00-1.8.3l-.1.1a2 2 0 11-2.8-2.8l.1-.1a1.7 1.7 0 00.3-1.8 1.7 1.7 0 00-1.5-1H3a2 2 0 110-4h.1a1.7 1.7 0 001.5-1.1 1.7 1.7 0 00-.3-1.8l-.1-.1a2 2 0 112.8-2.8l.1.1a1.7 1.7 0 001.8.3H9a1.7 1.7 0 001-1.5V3a2 2 0 114 0v.1a1.7 1.7 0 001 1.5 1.7 1.7 0 001.8-.3l.1-.1a2 2 0 112.8 2.8l-.1.1a1.7 1.7 0 00-.3 1.8V9a1.7 1.7 0 001.5 1H21a2 2 0 110 4h-.1a1.7 1.7 0 00-1.5 1z"/></svg></button>
   <button class="hbtn" id="btnSide" title="Show / hide side panel"><svg class="i" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M15 4v16"/></svg></button>
-  <input type="file" id="fileOpen" accept=".pdf,.png,.jpg,.jpeg,.tif,.tiff,.webp,.gif,.bmp,.adimarkup,.json,application/pdf,image/png,image/jpeg,image/tiff,image/webp,image/gif,image/bmp" hidden>
+  <input type="file" id="fileOpen" multiple accept=".pdf,.png,.jpg,.jpeg,.tif,.tiff,.webp,.gif,.bmp,.adimarkup,.json,application/pdf,image/png,image/jpeg,image/tiff,image/webp,image/gif,image/bmp" hidden>
   <input type="file" id="fileImage" accept="image/png,image/jpeg,image/webp,image/gif,image/bmp,image/tiff,.tif,.tiff" hidden>
+  <input type="file" id="fileImagePages" multiple accept="image/png,image/jpeg,image/webp,image/gif,image/bmp,image/tiff,.tif,.tiff" hidden>
 </header>
 
 <nav id="tools" aria-label="Tools"></nav>
@@ -448,7 +451,7 @@ body.touch-ui .sym-btn{min-height:80px}
         <div style="margin-bottom:12px">Drag a drawing here, or</div>
         <button class="big-btn" id="btnOpen2">Open a file</button>
         <div style="margin-top:10px"><button class="link-btn" id="btnBlank2">or start a blank canvas to draft a concept</button></div>
-        <div class="formats">PDF · JPEG · PNG · TIFF (incl. multi-page) · WebP · GIF · BMP<br>and saved .adimarkup.json projects<br>Files stay on this computer – nothing is uploaded.</div>
+        <div class="formats">PDF · JPEG · PNG · TIFF (incl. multi-page) · WebP · GIF · BMP<br>Select or drop several images to get one page per image<br>and saved .adimarkup.json projects<br>Files stay on this computer – nothing is uploaded.</div>
       </div>
       <div id="restoreBox" hidden>
         <div class="muted">Unsaved work from your last session:</div>
@@ -482,9 +485,10 @@ body.touch-ui .sym-btn{min-height:80px}
     <button data-tab="doc">Document</button>
   </div>
   <div class="tab" id="tab-pages">
-    <div class="row">
+    <div class="row page-btns">
       <button class="btn" id="btnRotate" title="Rotate this page 90° clockwise">↻ Rotate</button>
       <button class="btn" id="btnAddPage" title="Add a blank page after this one">+ Add page</button>
+      <button class="btn" id="btnAddImgPages" title="Add one or more images, each as its own page after this one">+ Image pages</button>
       <button class="btn danger" id="btnDelPage" title="Delete this page">Delete page</button>
     </div>
     <div class="thumbs" id="thumbs"><div class="muted">No document open.</div></div>
@@ -3026,6 +3030,159 @@ async function insertImageFile(file){
   toast('Image added – drag to move, drag a corner handle to resize.');
 }
 
+/* ---------- Images as pages (bulk import: one image = one page) ---------- */
+const isImageFile = f => /^image\//.test(f.type) || isTiff(f) || !!IMG_EXT[(f.name.split('.').pop() || '').toLowerCase()];
+const sortByName = files => [...files].sort((a, b) => a.name.localeCompare(b.name, undefined, {numeric:true, sensitivity:'base'}));
+const IMG_PAGE_LONG = 842;   // pages are A4-sized on their long side (points), keeping the image's proportions
+const MAX_IMG_PX = 16e6;     // stay inside iOS canvas limits when an image has to be re-encoded
+/* EXIF orientation of a JPEG (1 = upright). Phone photos are often stored sideways with a rotate flag. */
+function jpegOrientation(b){
+  if (b[0] !== 0xFF || b[1] !== 0xD8) return 1;
+  let i = 2;
+  while (i + 9 < b.length){
+    if (b[i] !== 0xFF) return 1;
+    const m = b[i+1], len = (b[i+2] << 8) | b[i+3];
+    if (m === 0xDA) return 1;
+    if (m === 0xE1 && b[i+4] === 0x45 && b[i+5] === 0x78 && b[i+6] === 0x69 && b[i+7] === 0x66){
+      const t = i + 10, le = b[t] === 0x49;
+      const r16 = o => le ? b[o] | (b[o+1] << 8) : (b[o] << 8) | b[o+1];
+      const r32 = o => (le ? b[o] | (b[o+1] << 8) | (b[o+2] << 16) | (b[o+3] << 24) : (b[o] << 24) | (b[o+1] << 16) | (b[o+2] << 8) | b[o+3]) >>> 0;
+      const ifd = t + r32(t + 4); if (ifd + 2 > b.length) return 1;
+      for (let k = 0, n = r16(ifd); k < n; k++){ const e = ifd + 2 + k*12; if (e + 10 > b.length) break; if (r16(e) === 0x0112) return r16(e + 8) || 1; }
+      return 1;
+    }
+    i += 2 + len;
+  }
+  return 1;
+}
+function loadImageEl(bytes, mime){
+  return new Promise((res, rej) => {
+    const url = URL.createObjectURL(new Blob([bytes], {type:mime}));
+    const im = new Image();
+    im.onload = () => { URL.revokeObjectURL(url); res(im); };
+    im.onerror = () => { URL.revokeObjectURL(url); rej(new Error('image could not be read')); };
+    im.src = url;
+  });
+}
+/* Canvas → bytes, shrinking very large images so every device can handle them */
+async function canvasToEmbeddable(src, w, h, jpeg){
+  const k = Math.min(1, Math.sqrt(MAX_IMG_PX / (w*h)));
+  const cv = document.createElement('canvas'); cv.width = Math.max(1, Math.round(w*k)); cv.height = Math.max(1, Math.round(h*k));
+  const c = cv.getContext('2d');
+  if (jpeg){ c.fillStyle = '#fff'; c.fillRect(0, 0, cv.width, cv.height); }
+  c.imageSmoothingQuality = 'high'; c.drawImage(src, 0, 0, cv.width, cv.height);
+  const blob = await canvasBlob(cv, jpeg ? 'image/jpeg' : 'image/png', 0.92);
+  return {bytes: new Uint8Array(await blob.arrayBuffer()), kind: jpeg ? 'jpg' : 'png', w, h};
+}
+/* One file → one or more page images ready for pdf-lib (TIFFs can hold several pages) */
+async function imageFileToPages(file){
+  const bytes = new Uint8Array(await file.arrayBuffer());
+  if (isTiff(file)) return Promise.all((await decodeTiff(bytes)).map(cv => canvasToEmbeddable(cv, cv.width, cv.height, false)));
+  const ext = (file.name.split('.').pop() || '').toLowerCase(), mime = file.type || IMG_EXT[ext] || 'image/png';
+  const im = await loadImageEl(bytes, mime), w = im.naturalWidth, h = im.naturalHeight;
+  if (mime === 'image/jpeg' && jpegOrientation(bytes) === 1) return [{bytes, kind:'jpg', w, h}];   // keep the original photo untouched
+  if (mime === 'image/png') return [{bytes, kind:'png', w, h}];
+  return [await canvasToEmbeddable(im, w, h, mime === 'image/jpeg' || mime === 'image/bmp')];   // browser applies the EXIF rotation
+}
+/* Embed images into a pdf-lib document, one page each, starting at page index `at` */
+async function addImagePagesToPdf(pdf, files, at){
+  const sizes = [], skipped = [];
+  for (let i = 0; i < files.length; i++){
+    showBusy(`Adding image ${i + 1} of ${files.length}…`);
+    let imgs;
+    try { imgs = await imageFileToPages(files[i]); }
+    catch (e) { console.error(e); skipped.push(files[i].name); continue; }
+    for (const p of imgs){
+      let emb;
+      try { emb = p.kind === 'jpg' ? await pdf.embedJpg(p.bytes) : await pdf.embedPng(p.bytes); }
+      catch (e) {   // unusual JPEG/PNG variants pdf-lib can't take directly: re-encode through a canvas
+        try { const im = await loadImageEl(p.bytes, p.kind === 'jpg' ? 'image/jpeg' : 'image/png'); const q = await canvasToEmbeddable(im, im.naturalWidth, im.naturalHeight, p.kind === 'jpg'); emb = q.kind === 'jpg' ? await pdf.embedJpg(q.bytes) : await pdf.embedPng(q.bytes); }
+        catch (e2) { console.error(e2); skipped.push(files[i].name); continue; }
+      }
+      const s = IMG_PAGE_LONG / Math.max(p.w, p.h), W = p.w*s, H = p.h*s;
+      const pg = pdf.insertPage(at + sizes.length, [W, H]);
+      pg.drawImage(emb, {x:0, y:0, width:W, height:H});
+      sizes.push([W, H]);
+    }
+  }
+  return {sizes, skipped};
+}
+function reportSkipped(skipped){
+  if (skipped.length) toast(`Could not read ${skipped.length} image${skipped.length > 1 ? 's' : ''}: ${skipped.slice(0, 3).join(', ')}${skipped.length > 3 ? ' and others' : ''}`, 8000, 'err');
+}
+/* Start a new PDF document with one page per image */
+async function openImagesAsDocument(files){
+  files = sortByName(files);
+  if (!files.length || !(await confirmLeave())) return;
+  try {
+    const {PDFDocument} = PDFLib, pdf = await PDFDocument.create();
+    const {sizes, skipped} = await addImagePagesToPdf(pdf, files, 0);
+    if (!sizes.length){ reportSkipped(skipped); return; }
+    const name = files[0].name.replace(/\.[^.]+$/, '') + (files.length > 1 ? ` (+${files.length - 1})` : '');
+    pdf.setTitle(name); pdf.setCreator('ADI Markup');
+    const bytes = await pdf.save();
+    S.dirty = false;
+    await loadDoc({type:'pdf', mime:'application/pdf', bytes, name});
+    S.fileHandle = null;
+    if (skipped.length) reportSkipped(skipped);
+    else toast(`✓ ${sizes.length} page${sizes.length > 1 ? 's' : ''} created – one per image. Use Page Up / Page Down to step through them.`, 6000, 'ok');
+  } catch (e) { console.error(e); toast('Could not open those images: ' + (e.message || e), 6000, 'err'); }
+  finally { hideBusy(); }
+}
+/* Insert one page per image after the current page of the open PDF */
+async function appendImagePages(files){
+  files = sortByName(files);
+  const d = S.doc;
+  if (!files.length || !d) return;
+  if (d.type !== 'pdf'){ return openImagesAsDocument(files); }
+  commitEditor(); cancelDrawing();
+  const at = S.cur + 1;
+  try {
+    const {PDFDocument} = PDFLib, out = await PDFDocument.load(d.bytes, {ignoreEncryption:true});
+    const {sizes, skipped} = await addImagePagesToPdf(out, files, at);
+    if (!sizes.length){ reportSkipped(skipped); return; }
+    showBusy('Updating pages…');
+    d.bytes = await out.save();
+    S.pdf = await pdfjsLib.getDocument({data: d.bytes.slice()}).promise;
+    d.pages.splice(at, 0, ...sizes.map(([w, h]) => newPage(w, h)));
+    S.undo = []; S.redo = []; updateUndoBtns();
+    setDirty(true); scheduleAutosave();
+    buildThumbs(); gotoPage(at);
+    if (skipped.length) reportSkipped(skipped);
+    else toast(`✓ ${sizes.length} image page${sizes.length > 1 ? 's' : ''} added after page ${at}.`, 5000, 'ok');
+  } catch (e) { console.error(e); toast('Could not add the images: ' + (e.message || e), 6000, 'err'); }
+  finally { hideBusy(); }
+}
+/* Images chosen or dropped while a drawing is open: ask what to do with them */
+function chooseImageAction(files){
+  const n = files.length, pdf = S.doc.type === 'pdf';
+  return new Promise(res => {
+    const btns = [{label:'Cancel', fn: () => { res(null); }}];
+    btns.push({label:'Open as new document', fn: () => { res('new'); }});
+    if (n === 1) btns.push({label:'Place on this page', fn: () => { res('place'); }});
+    if (pdf) btns.push({label: n === 1 ? 'Add as new page' : `Add as ${n} new pages`, cls:'primary', fn: () => { res('append'); }});
+    else btns[btns.length - 1].cls = 'primary';
+    const msg = n === 1 ? 'Place this image on the current page, add it as a page of its own, or open it as a new document?'
+      : `Add each of the ${n} images as its own page after page ${S.cur + 1}, or open them as a new document with one page per image?`;
+    modal(n === 1 ? 'Image dropped' : `${n} images`, `<p style="margin:0">${esc(msg)}</p>${pdf ? '' : '<p class="muted" style="margin:8px 0 0">Image pages can be added to PDFs and blank canvases. This drawing is an image, so they open as a new document.</p>'}`, btns);
+    modalEl._onClose = () => res(null);
+  });
+}
+/* Entry point for Open (several files allowed) and drag & drop */
+async function handleFiles(list){
+  const files = [...(list || [])];
+  if (!files.length) return;
+  const imgs = files.filter(isImageFile);
+  if (files.length === 1 && !(S.doc && imgs.length)) return openFile(files[0]);
+  if (!imgs.length){ toast('Open one PDF or project at a time. To combine pictures, select several images.', 6000); return; }
+  if (imgs.length < files.length) toast(`Only images can be opened together – ${files.length - imgs.length} other file${files.length - imgs.length > 1 ? 's were' : ' was'} skipped.`, 6000);
+  if (!S.doc) return openImagesAsDocument(imgs);
+  const act = await chooseImageAction(imgs);
+  if (act === 'place') insertImageFile(imgs[0]);
+  else if (act === 'append') appendImagePages(imgs);
+  else if (act === 'new') openImagesAsDocument(imgs);
+}
+
 /* ---------- Signatures (stored only in this browser) ---------- */
 const SIG_FONTS = ['Caveat', 'Dancing Script', 'Homemade Apple'];
 let sigFontsLoaded = false;
@@ -3503,7 +3660,8 @@ function init(){
   $('#btnOpen').onclick = $('#btnOpen2').onclick = () => $('#fileOpen').click();
   $('#btnNew').onclick = openNewDialog;
   $('#btnBlank2').onclick = openNewDialog;
-  $('#fileOpen').onchange = e => { openFile(e.target.files[0]); e.target.value = ''; };
+  $('#fileOpen').onchange = e => { const f = [...e.target.files]; e.target.value = ''; handleFiles(f); };
+  $('#fileImagePages').onchange = e => { const f = [...e.target.files]; e.target.value = ''; if (!f.length || !S.doc) return; if (S.doc.type === 'pdf') appendImagePages(f); else chooseImageAction(f).then(a => a === 'place' ? insertImageFile(f[0]) : a === 'new' && openImagesAsDocument(f)); };
   $('#fileImage').onchange = e => { insertImageFile(e.target.files[0]); e.target.value = ''; };
   $('#btnSave').onclick = openSaveDialog;
   $('#btnUndo').onclick = undo; $('#btnRedo').onclick = redo;
@@ -3531,10 +3689,7 @@ function init(){
   window.addEventListener('dragover', e => e.preventDefault());
   window.addEventListener('drop', e => {
     e.preventDefault(); dragDepth = 0; document.body.classList.remove('dragging');
-    const f = e.dataTransfer.files[0]; if (!f) return;
-    if (S.doc && (/^image\//.test(f.type) || isTiff(f))){
-      ask('Image dropped', 'Place this image on the current page, or open it as a new document?', 'Place on page', 'Open as new document').then(ins => ins ? insertImageFile(f) : openFile(f));
-    } else openFile(f);
+    handleFiles(e.dataTransfer.files);
   });
 
   // props
@@ -3602,6 +3757,7 @@ function init(){
   $('#scaleBtn').onclick = () => S.doc && openScaleModal(); $('#dScaleBtn').onclick = () => S.doc && openScaleModal();
   $('#btnRotate').onclick = rotatePage;
   $('#btnAddPage').onclick = $('#pgAdd').onclick = () => S.doc ? addBlankPage() : toast('Open a drawing or start a blank canvas first.');
+  $('#btnAddImgPages').onclick = () => S.doc ? $('#fileImagePages').click() : $('#fileOpen').click();
   $('#btnDelPage').onclick = deletePage;
 
   // tabs
