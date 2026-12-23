@@ -165,6 +165,8 @@ body.touch-ui .lyr button{width:32px;height:32px}
 .pbtn:hover{background:var(--bg)}
 .pbtn.danger{color:var(--danger);border-color:var(--danger-line)}
 #propHint{color:var(--muted);font-size:13px}
+.pbtn.on{background:var(--navy);color:#fff;border-color:var(--navy)}
+body.touch-ui .prop[data-p=angle]{display:none}
 
 /* Viewport */
 #view{grid-area:view;position:relative;overflow:hidden;background:var(--canvas-bg);touch-action:none}
@@ -186,6 +188,11 @@ body.touch-ui .lyr button{width:32px;height:32px}
 .link-btn{background:none;border:0;color:var(--accent);text-decoration:underline;padding:6px}
 .formats{font-size:12px;color:var(--muted);margin-top:10px}
 #restoreBox{margin-top:14px;padding-top:14px;border-top:1px solid var(--border)}
+.recents{list-style:none;margin:8px 0 0;padding:0;text-align:left;max-height:240px;overflow-y:auto}
+.recents li{display:flex;border-top:1px solid var(--border)} .recents li:first-child{border-top:0}
+.rec-open{flex:1;min-width:0;text-align:left;background:none;border:0;padding:9px 8px;border-radius:6px} .rec-open:hover{background:var(--accent-soft)}
+.rec-open b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--heading)} .rec-open small{color:var(--muted)}
+.rec-del{background:none;border:0;color:var(--muted);font-size:20px;width:44px}
 
 /* Status */
 #status{grid-area:status;background:var(--panel);border-top:1px solid var(--border);display:flex;align-items:center;gap:10px;padding:0 10px;font-size:13px;white-space:nowrap;overflow:hidden}
@@ -204,6 +211,7 @@ body.touch-ui .lyr button{width:32px;height:32px}
 .tab{flex:1;overflow-y:auto;padding:12px;min-height:0}
 .thumbs{display:flex;flex-direction:column;gap:12px;align-items:center}
 .thumb{border:2px solid transparent;border-radius:6px;padding:4px;background:none;width:100%;display:flex;flex-direction:column;align-items:center;gap:4px}
+.thumb.drop-above{box-shadow:0 -3px 0 var(--accent)} .thumb.drop-below{box-shadow:0 3px 0 var(--accent)}
 .thumb.on{border-color:var(--accent);background:var(--accent-soft)}
 .thumb canvas{max-width:100%;box-shadow:0 1px 4px rgba(0,0,0,.25);background:#fff}
 .thumb span{font-size:12px;color:var(--muted)}
@@ -302,19 +310,30 @@ body.touch-ui .touch-bar{display:flex;position:absolute;left:50%;transform:trans
 #view.sym-open .touch-bar{left:auto;right:10px;transform:none}
 body.touch-ui .tool{height:42px}
 body.touch-ui #tools{grid-auto-rows:42px}
-body.touch-ui .sw{width:28px;height:28px}
-body.touch-ui .pbtn,body.touch-ui .prop select,body.touch-ui .prop input[type=text],body.touch-ui .sbtn{min-height:36px}
+body.touch-ui{grid-template-rows:56px auto 1fr 50px}
+body.touch-ui .hbtn{min-height:42px;min-width:42px;justify-content:center}
+body.touch-ui #docName{min-height:42px}
+body.touch-ui .sw{width:32px;height:32px}
+body.touch-ui #pColor,body.touch-ui #pFillColor{width:42px;height:38px}
+body.touch-ui input[type=range]{height:36px}
+body.touch-ui .btn,body.touch-ui .tabs button,body.touch-ui .link-btn{min-height:44px}
+body.touch-ui .lyr button{min-height:36px}
+body.touch-ui #status{overflow-x:auto}
+body.touch-ui .pbtn,body.touch-ui .prop select,body.touch-ui .prop input[type=text],body.touch-ui .prop input[type=number]{min-height:40px}
+body.touch-ui .sbtn{min-height:42px;min-width:42px}
 body.touch-ui .sym-btn{min-height:80px}
 
 /* Phones: tools along the bottom, side panel as a drawer, symbols as a bottom sheet */
 @media (max-width:600px){
   body,body.no-side,body.show-side{grid-template-columns:1fr;grid-template-rows:52px auto 1fr 34px auto;grid-template-areas:"hdr" "props" "view" "status" "tools"}
+  body.touch-ui{grid-template-rows:56px auto 1fr 50px auto}
+  #pgAdd,#zOut,#zIn,#idsBtn,#propTitle{display:none}
   #tools{display:flex !important;flex-direction:row;overflow-x:auto;overflow-y:hidden;border-right:0;border-top:1px solid var(--border);padding:4px 6px calc(4px + env(safe-area-inset-bottom, 0px));gap:2px;align-items:center;justify-content:flex-start}
   .tool,body.touch-ui .tool{width:44px;height:44px}
   .tool-sep{width:1px !important;height:28px !important;margin:0 4px !important;flex:0 0 auto}
   #props{flex-wrap:nowrap;overflow-x:auto;padding:6px 10px}
   #sidebar{display:none}
-  body.show-side #sidebar{display:flex;position:fixed;z-index:120;top:52px;right:0;bottom:0;width:min(340px,88vw);box-shadow:-10px 0 30px rgba(0,0,0,.25)}
+  body.show-side #sidebar{display:flex;position:fixed;z-index:120;top:56px;right:0;bottom:0;width:min(340px,88vw);box-shadow:-10px 0 30px rgba(0,0,0,.25)}
   #hint,#btnUndo,#btnRedo,.hdr-date{display:none}
   #status{gap:6px;padding:0 6px}
   .sym-panel{top:auto;left:0;right:0;bottom:0;width:100%;height:82%;border-radius:14px 14px 0 0}
@@ -327,6 +346,14 @@ body.touch-ui .sym-btn{min-height:80px}
   .menu-wrap{display:none}
   #view.sym-open .touch-bar{top:10px;bottom:auto;left:50%;right:auto;transform:translateX(-50%)}
   .modal{max-height:85vh}
+}
+/* Phone held sideways: one-line bars so the drawing gets the height */
+@media (max-height:480px) and (min-width:601px){
+  body.touch-ui{grid-template-rows:46px auto 1fr 42px}
+  body.touch-ui .hbtn,body.touch-ui #docName{min-height:38px}
+  #props{flex-wrap:nowrap;overflow-x:auto;padding:3px 10px;min-height:42px}
+  body.touch-ui .sbtn{min-height:36px} #propTitle,#hint{display:none}
+  body.touch-ui .touch-bar{bottom:4px;padding:3px} .touch-bar button{min-height:40px;padding:0 11px}
 }
 </style>
 </head>
@@ -389,6 +416,7 @@ body.touch-ui .sym-btn{min-height:80px}
     <button class="pbtn" data-rot="-90" title="Rotate 90° anticlockwise">⟲ 90°</button><button class="pbtn" data-rot="-15" title="Rotate 15° anticlockwise ( [ )">⟲ 15°</button><button class="pbtn" data-rot="15" title="Rotate 15° clockwise ( ] )">⟳ 15°</button><button class="pbtn" data-rot="90" title="Rotate 90° clockwise">⟳ 90°</button>
     <span id="pAngleWrap"><input type="number" id="pAngle" step="1" min="-180" max="180" title="Angle in degrees" style="width:62px;border:1px solid var(--border);border-radius:6px;padding:4px 6px;background:var(--field);color:var(--text)">°</span>
   </span>
+  <span class="prop" data-p="angle"><button class="pbtn" id="pAngleLock" title="Lock lines to 0°, 45° and 90° (or hold Alt or Shift while drawing)">∠ 45°/90°</button></span>
   <span class="prop" data-p="flip">Flip <button class="pbtn" id="pFlipX" title="Mirror along the pipe – reverses the flow direction (F)">⇋ Reverse</button><button class="pbtn" id="pFlipY" title="Mirror across the pipe – puts the actuator, stem or drain on the other side (Shift+F)">⇅ Other side</button></span>
   <span id="propHint"></span>
   <div class="spacer"></div>
@@ -404,17 +432,17 @@ body.touch-ui .sym-btn{min-height:80px}
 <main id="view">
   <canvas id="stage"></canvas>
   <div id="touchBar" class="touch-bar" role="toolbar" aria-label="Touch controls" hidden>
+    <button data-tb="pencil" aria-pressed="false" title="Only the Pencil draws; fingers pan and zoom">✎ Pencil only</button>
     <button data-tb="undo" title="Undo">↶ Undo</button>
     <button data-tb="redo" title="Redo">↷ Redo</button>
     <button data-tb="finish" class="tb-primary" title="Finish the line or shape">✓ Finish</button>
     <button data-tb="cancel" title="Cancel what you are drawing">✕ Cancel</button>
-    <button data-tb="free" aria-pressed="false" title="Draw lines at any angle (like holding Alt)">∠ Free angle</button>
+    <button data-tb="angle" aria-pressed="false" title="Tap to lock lines to 45° and 90°, or hold while drawing (like holding Alt)">∠ 45°/90°</button>
     <button data-tb="square" aria-pressed="false" title="Draw squares and circles (like holding Shift)">□ Square</button>
     <button data-tb="many" aria-pressed="false" title="Tap markups to add them to the selection; drag on empty space to box-select">☐ Select many</button>
     <button data-tb="copy" title="Copy the selected markups">⧉ Copy</button>
     <button data-tb="paste" title="Paste copied markups">📋 Paste</button>
     <button data-tb="delete" class="tb-danger" title="Delete the selected markup">Delete</button>
-    <button data-tb="pencil" aria-pressed="false" title="Only the Pencil draws; fingers pan and zoom">✎ Pencil only</button>
   </div>
   <div id="symPanel" class="sym-panel" hidden>
     <div class="sym-head"><b>HVAC symbols</b><button class="sym-x" id="symClose" title="Close (Esc)" aria-label="Close symbols">×</button></div>
@@ -454,8 +482,8 @@ body.touch-ui .sym-btn{min-height:80px}
         <div class="formats">PDF · JPEG · PNG · TIFF (incl. multi-page) · WebP · GIF · BMP<br>Select or drop several images to get one page per image<br>and saved .adimarkup.json projects<br>Files stay on this computer – nothing is uploaded.</div>
       </div>
       <div id="restoreBox" hidden>
-        <div class="muted">Unsaved work from your last session:</div>
-        <button class="link-btn" id="btnRestore"></button>
+        <div class="muted">Recent drawings on this device</div>
+        <ul id="recentList" class="recents"></ul>
       </div>
     </div>
   </div>
@@ -490,6 +518,8 @@ body.touch-ui .sym-btn{min-height:80px}
       <button class="btn" id="btnAddPage" title="Add a blank page after this one">+ Add page</button>
       <button class="btn" id="btnAddImgPages" title="Add one or more images, each as its own page after this one">+ Image pages</button>
       <button class="btn danger" id="btnDelPage" title="Delete this page">Delete page</button>
+      <button class="btn" id="btnPgUp" title="Move this page earlier (or drag its picture)">↑ Move up</button>
+      <button class="btn" id="btnPgDn" title="Move this page later (or drag its picture)">↓ Move down</button>
     </div>
     <div class="thumbs" id="thumbs"><div class="muted">No document open.</div></div>
   </div>
@@ -604,26 +634,38 @@ const TYPE_NAME = {eraser:'Eraser', pipe:'Pipe service line', signature:'Sign', 
 const HINTS = {
   select:'Click a markup to select it. Shift+click to select several, Shift+drag to box-select, Ctrl+A for all. Ctrl+C / Ctrl+V to copy and paste. Drag empty space to pan.',
   pan:'Drag to move around. Mouse wheel zooms. Tip: hold Space with any tool to pan.',
-  line:'Drag to draw. Snaps to 0° / 45° / 90° – hold Alt for any angle.', arrow:'Drag from tail to tip. Snaps to 0° / 45° / 90° – hold Alt for any angle.',
+  line:'Drag to draw at any angle. Hold Alt to lock to 45° / 90°.', arrow:'Drag from tail to tip at any angle. Hold Alt to lock to 45° / 90°.',
   rect:'Drag to draw. Hold Shift for a square.', ellipse:'Drag to draw. Hold Shift for a circle.',
-  polygon:'Click to add corners (45°/90° – hold Alt for any angle). Double-click, Enter, or click the first point to finish.',
+  polygon:'Click to add corners. Hold Alt to lock to 45° / 90°. Double-click, Enter, or click the first point to finish.',
   pen:'Drag to draw freehand.', cloud:'Drag around the area. Pick Box or Ellipse and a fill above; Shift = square/circle. Then type a note (Esc to skip).',
-  text:'Click to place text. Ctrl+Enter or click away to finish.', callout:'Drag from the item you are pointing at to where the note should go. Alt = any angle.',
+  text:'Click to place text. Ctrl+Enter or click away to finish.', callout:'Drag from the item you are pointing at to where the note should go.',
   stamp:'Pick a stamp above, then click to place it. Drag a corner handle to resize.',
   image:'Choose an image to insert. You can also paste an image with Ctrl+V.',
   signature:'Click on the drawing to place your signature. Drag a corner to resize. Pick, add or delete signatures above.',
   legend:'Click to place a colour key. Edit the meanings in Settings.',
-  pipe:'Pick the service above, click along the pipe route, double-click or Enter to finish. Snaps to 45°/90° – hold Alt for any angle. Labels repeat on long runs. Choose “Pair” to draw flow & return together; pipes that cross hop over with an arch.',
+  pipe:'Pick the service above, click along the pipe route, double-click or Enter to finish. Locked to 45° / 90° – hold Alt for any angle. Labels repeat on long runs. Choose “Pair” to draw flow & return together; pipes that cross hop over with an arch.',
   symbols:'Pick a symbol in the panel, then click on the pipework to place it. Keep clicking to add more. [ ] rotate.',
   marker:'Drag over items to highlight them.', hlbox:'Drag a box to highlight an area.',
   whiteout:'Drag to cover part of the drawing. Then add text on top to “edit” it.',
   movearea:'Drag a box around the part of the drawing to move – then drag it to its new position.',
   edittext:'Click a word or line of text in the drawing to change it. The old text is whited out and you type the new text in its place.',
   eraser:'Drag over lines and marks to rub them out. Pick what to rub out in the Layers list (top right). Set the eraser size with the Line slider.',
-  calibrate:'Drag along a dimension you know (e.g. a gridline span), then type its real length. Alt = any angle.',
-  measure:'Drag to measure. Snaps to 0°/45°/90° and to markup end points – hold Alt for any angle.',
-  run:'Click points along a run (45°/90° – Alt for any angle); double-click or Enter to finish.',
-  area:'Click around an area (45°/90° – Alt for any angle); double-click or Enter to finish.',
+  calibrate:'Drag along a dimension you know (e.g. a gridline span), then type its real length.',
+  measure:'Drag to measure. Snaps to markup end points. Hold Alt to lock to 45° / 90°.',
+  run:'Click points along a run (Alt locks to 45° / 90°); double-click or Enter to finish.',
+  area:'Click around an area (Alt locks to 45° / 90°); double-click or Enter to finish.',
+};
+const TOUCH_HINTS = {
+  select:'Tap a markup to select it. Use Select many for several. Two-finger tap undoes.',
+  pan:'Drag to move around. Pinch to zoom.',
+  line:'Drag to draw. Hold 45°/90° with your other hand to lock the angle.', arrow:'Drag from tail to tip. Hold 45°/90° to lock the angle.',
+  rect:'Drag to draw. Tap Square for a square.', ellipse:'Drag to draw. Tap Square for a circle.',
+  polygon:'Tap each corner, then Finish. Undo takes back the last corner.',
+  cloud:'Drag around the area, then type a note.', text:'Tap to place text. Tap away to finish.',
+  stamp:'Pick a stamp above, then tap to place it.', image:'Choose an image to insert.', signature:'Tap the drawing to place your signature.', legend:'Tap to place a colour key.',
+  pipe:'Tap along the route, then Finish. Undo takes back the last point.', symbols:'Pick a symbol, then touch the pipework: slide to position it, lift to place.',
+  edittext:'Tap a word or line of text in the drawing to change it.', calibrate:'Drag along a dimension you know, then type its real length.',
+  measure:'Drag to measure. Snaps to markup end points.', run:'Tap points along a run, then Finish.', area:'Tap around an area, then Finish.',
 };
 const PROPS = {
   line:['color','lw','dash','opacity'], arrow:['color','lw','dash','opacity'], pen:['color','lw','opacity'],
@@ -706,13 +748,26 @@ function inPoly(p, pts){ let c = false; for (let i = 0, j = pts.length-1; i < pt
 const inBox = (p, b, t=0) => p[0] >= b[0]-t && p[0] <= b[0]+b[2]+t && p[1] >= b[1]-t && p[1] <= b[1]+b[3]+t;
 const boxPts = b => [[b[0],b[1]],[b[0]+b[2],b[1]],[b[0]+b[2],b[1]+b[3]],[b[0],b[1]+b[3]]];
 function constrainAngle(from, p){ const dx = p[0]-from[0], dy = p[1]-from[1], L = Math.hypot(dx,dy), a = Math.round(Math.atan2(dy,dx)/(Math.PI/4))*(Math.PI/4); return [from[0]+L*Math.cos(a), from[1]+L*Math.sin(a)]; }
-/* Straight-line tools lock to 0/45/90° by default; holding Alt gives a free angle.
+/* Straight-line tools draw at any angle. Alt, Shift or the 45°/90° button lock them to 0/45/90°.
+   Pipes work the other way round: locked unless Alt or the button frees them.
    A snap onto an existing end point always wins so lines still join up exactly. */
 const LINE_TYPES = new Set(['line','arrow','measure','calibrate','callout','polygon','run','area','pipe']);
-function angleLock(from, p, e){
-  if (!from || (e && e.altKey) || S.freeAngle || settings.angleSnap === false || S.snap) return p;
-  return constrainAngle(from, p);
+const lockSetting = type => type === 'pipe' ? settings.pipeLock !== false : !!settings.lineLock;
+function angleLocked(type, e){ return !!(e && e.shiftKey) || lockSetting(type) !== !!((e && e.altKey) || S.angleHold); }
+function angleLock(from, p, e, type){
+  if (!from || S.snap) return p;
+  const q = constrainAngle(from, p);
+  if (angleLocked(type, e)) return q;
+  if (settings.angleAssist === false || (e && e.altKey)) return p;
+  return dist(p, q)*S.zoom < 8 && dist(p, q) < dist(from, p)*0.035 ? q : p;   // within about 2° of level, upright or 45°: click into place
 }
+function toggleAngleLock(type){
+  const k = type === 'pipe' ? 'pipeLock' : 'lineLock', on = !lockSetting(type);
+  settings[k] = on; saveSettings(); updateProps(); render();
+  toast((type === 'pipe' ? 'Pipes: ' : 'Lines: ') + (on ? 'locked to 45° / 90°.' : 'any angle.'), 2000);
+}
+/* The line-type tool or selected markup the 45°/90° button acts on */
+const angleTarget = () => { const a = getSel(); return a ? (LINE_TYPES.has(a.type) && a.type !== 'calibrate' ? a.type : null) : LINE_TYPES.has(S.tool) ? S.tool : null; };
 function constrainSquare(from, p){ const dx = p[0]-from[0], dy = p[1]-from[1], s = Math.max(Math.abs(dx), Math.abs(dy)); return [from[0]+Math.sign(dx||1)*s, from[1]+Math.sign(dy||1)*s]; }
 
 /* ---------- Formatting ---------- */
@@ -761,6 +816,13 @@ function arrowHead(c, from, to, size, color){
   c.closePath(); c.fill(); c.restore();
 }
 function pathPts(c, pts, closed){ c.beginPath(); pts.forEach((p,i) => i ? c.lineTo(p[0],p[1]) : c.moveTo(p[0],p[1])); if (closed) c.closePath(); }
+/* Freehand: curve through the midpoints so Pencil strokes look smooth */
+function smoothPts(c, P){
+  c.beginPath(); c.moveTo(P[0][0], P[0][1]);
+  if (P.length < 3){ for (const q of P.slice(1)) c.lineTo(q[0], q[1]); return; }
+  for (let i = 1; i < P.length - 1; i++){ const q = P[i], n = P[i+1]; c.quadraticCurveTo(q[0], q[1], (q[0]+n[0])/2, (q[1]+n[1])/2); }
+  const l = P[P.length-1]; c.lineTo(l[0], l[1]);
+}
 function label(c, lines, cx, cy, fontPx, color){
   if (!Array.isArray(lines)) lines = [lines];
   c.save(); c.setLineDash([]); c.globalAlpha = 1;
@@ -1162,7 +1224,7 @@ function applyRot(c, a){ if (isRot(a)){ const [cx,cy] = rotCenter(a); c.translat
 
 /* ---------- Annotation renderer (shared by screen + export) ---------- */
 function drawAnn(c, a, page){
-  if (((a.erase && a.erase.length) || a._live) && drawErased(c, a, page)) return;
+  if (((a.erase && a.erase.length) || a._live) && (c.isPdf ? (c.drawErased(a, page), true) : drawErased(c, a, page))) return;
   drawAnnPlain(c, a, page);
 }
 /* Rubbing out one layer: the markup is drawn on its own scratch canvas, the eraser strokes cut through it
@@ -1232,10 +1294,15 @@ function drawAnnBody(c, a, page){
       pathPts(c, [P[0], end]); c.stroke();
       if (a.type === 'arrow') arrowHead(c, P[0], P[1], hs, st.color);
       break; }
-    case 'pen': setStroke(c, st, u); pathPts(c, P); c.stroke(); break;
+    case 'pen': setStroke(c, st, u);
+      if (a.pr && a.pr.length === P.length && (st.opacity ?? 1) >= 1){   // Pencil pressure: thickness follows the hand
+        const w = c.lineWidth;
+        for (let i = 1; i < P.length; i++){ c.lineWidth = w*(0.45 + 1.1*(a.pr[i-1] + a.pr[i])/2); c.beginPath(); c.moveTo(P[i-1][0], P[i-1][1]); c.lineTo(P[i][0], P[i][1]); c.stroke(); }
+      } else { smoothPts(c, P); c.stroke(); }
+      break;
     case 'eraser': c.globalAlpha = 1; c.setLineDash([]); c.strokeStyle = c.fillStyle = '#ffffff'; c.lineWidth = (st.lw || 8)*u; c.lineCap = 'round'; c.lineJoin = 'round';
       if (P.length === 1){ c.beginPath(); c.arc(P[0][0], P[0][1], c.lineWidth/2, 0, Math.PI*2); c.fill(); } else { pathPts(c, P); c.stroke(); } break;
-    case 'marker': c.strokeStyle = st.color; c.lineWidth = st.lw*u*1.5; c.lineCap = 'butt'; c.lineJoin = 'round'; pathPts(c, P); c.stroke(); break;
+    case 'marker': c.strokeStyle = st.color; c.lineWidth = st.lw*u*1.5; c.lineCap = 'butt'; c.lineJoin = 'round'; smoothPts(c, P); c.stroke(); break;
     case 'rect': case 'ellipse': case 'polygon': {
       setStroke(c, st, u);
       if (a.type === 'rect') { c.beginPath(); c.rect(...box(P)); }
@@ -1574,7 +1641,7 @@ function draw(){
   const dpr = window.devicePixelRatio || 1, vw = view.clientWidth, vh = view.clientHeight;
   if (canvas.width !== Math.round(vw*dpr) || canvas.height !== Math.round(vh*dpr)){ canvas.width = Math.round(vw*dpr); canvas.height = Math.round(vh*dpr); }
   ctx.setTransform(1,0,0,1,0,0); ctx.clearRect(0, 0, canvas.width, canvas.height);
-  const page = cur(); if (!page) return;
+  const page = cur(); if (!page){ $('#touchBar').hidden = true; tbState = ''; return; }
   if (needBg(page)) requestBg();
   const z = S.zoom, W = PW(page), H = PH(page);
   ctx.setTransform(dpr*z, 0, 0, dpr*z, dpr*S.ox, dpr*S.oy);
@@ -1632,31 +1699,92 @@ function draw(){
   updateTouchBar();
   view.classList.toggle('sym-open', S.tool === 'symbols');
   if (S.snap){ const s = 10/z; ctx.save(); ctx.strokeStyle = '#00c853'; ctx.lineWidth = 2/z; ctx.strokeRect(S.snap[0]-s/2, S.snap[1]-s/2, s, s); ctx.restore(); }
+  if (S.touchPt) drawLoupe(dpr);
+  drawAngleReadout(z);
   $('#zoomPct').textContent = Math.round(z*100) + '%';
+}
+/* The point being placed, and the one the line comes from */
+function livePoint(){
+  const d = S.drawing, dr = S.drag;
+  if (dr && dr.mode === 'handle' && dr.moved){ const a = dr.a, P = a.pts; return LINE_TYPES.has(a.type) ? {p:P[dr.i], from: P.length === 2 ? P[1-dr.i] : (P[dr.i-1] || P[dr.i+1])} : {p:toWorld(a, P[dr.i])}; }
+  if (d && !FREE_TOOLS.has(d.type)) return {p:d.pts[d.pts.length-1], from: LINE_TYPES.has(d.type) ? d.pts[d.pts.length-2] : null};
+  return null;
+}
+function drawAngleReadout(z){
+  const dpr = window.devicePixelRatio || 1; ctx.setTransform(dpr*z, 0, 0, dpr*z, dpr*S.ox, dpr*S.oy);
+  const v = livePoint(); if (!v || !v.from || dist(v.from, v.p)*z < 25) return;
+  let deg = Math.atan2(v.from[1]-v.p[1], v.p[0]-v.from[0])*180/Math.PI; deg = ((deg % 180) + 180) % 180;
+  const on = Math.abs(deg/45 - Math.round(deg/45)) < 1e-6, txt = (on ? Math.round(deg) % 180 : deg.toFixed(1)) + '°', f = 12/z;
+  ctx.save(); ctx.font = `600 ${f}px ${FONT}`; ctx.textBaseline = 'middle'; ctx.textAlign = 'left';
+  const w = ctx.measureText(txt).width, x = v.p[0] + 16/z, y = v.p[1] + 20/z;
+  ctx.fillStyle = on ? '#1b7a34' : 'rgba(20,40,75,.88)'; roundRect(ctx, x, y - f*0.8, w + f, f*1.6, f*0.4); ctx.fill();
+  ctx.fillStyle = '#fff'; ctx.fillText(txt, x + f/2, y); ctx.restore();
+}
+/* Magnifier above the finger while a point is being placed or dragged */
+function drawLoupe(dpr){
+  const v = livePoint(), handle = S.drag && S.drag.mode === 'handle';
+  if (!v && !S.pendingClick && !handle) return;
+  const f = toScreen(S.touchPt), t = v ? toScreen(v.p) : f, R = 56, M = 2.2, vw = view.clientWidth;
+  let cx = clamp(f[0], R + 6, vw - R - 6), cy = f[1] - R - 62;
+  if (cy < R + 6){ cy = R + 6; cx = f[0] < vw/2 ? Math.min(vw - R - 6, f[0] + R + 70) : Math.max(R + 6, f[0] - R - 70); }
+  const r = R/M; if (!layerCv) layerCv = document.createElement('canvas');
+  const n = Math.ceil(2*r*dpr); if (layerCv.width < n || layerCv.height < n){ layerCv.width = n; layerCv.height = n; }
+  const o = layerCv.getContext('2d'); o.setTransform(1,0,0,1,0,0); o.globalCompositeOperation = 'source-over'; o.globalAlpha = 1; o.clearRect(0, 0, n, n);
+  o.drawImage(canvas, -Math.round((t[0]-r)*dpr), -Math.round((t[1]-r)*dpr));
+  ctx.save(); ctx.setTransform(dpr,0,0,dpr,0,0); ctx.setLineDash([]); ctx.globalAlpha = 1;
+  ctx.beginPath(); ctx.arc(cx, cy, R, 0, Math.PI*2); ctx.fillStyle = '#5d6676'; ctx.shadowColor = 'rgba(0,0,0,.4)'; ctx.shadowBlur = 12*dpr; ctx.fill(); ctx.shadowColor = 'transparent';
+  ctx.save(); ctx.clip(); ctx.drawImage(layerCv, 0, 0, n, n, cx - R, cy - R, R*2, R*2); ctx.restore();
+  ctx.lineWidth = 3; ctx.strokeStyle = '#fff'; ctx.stroke(); ctx.lineWidth = 1; ctx.strokeStyle = '#14284b'; ctx.stroke();
+  ctx.strokeStyle = S.snap ? '#00a844' : '#0096d6'; ctx.lineWidth = 1.5;
+  ctx.beginPath(); ctx.moveTo(cx-12, cy); ctx.lineTo(cx-3, cy); ctx.moveTo(cx+3, cy); ctx.lineTo(cx+12, cy); ctx.moveTo(cx, cy-12); ctx.lineTo(cx, cy-3); ctx.moveTo(cx, cy+3); ctx.lineTo(cx, cy+12); ctx.stroke();
+  ctx.restore();
 }
 
 /* ---------- View transforms ---------- */
 function toPage(e){ const r = canvas.getBoundingClientRect(); return [(e.clientX - r.left - S.ox)/S.zoom, (e.clientY - r.top - S.oy)/S.zoom]; }
 function toScreen(p){ return [p[0]*S.zoom + S.ox, p[1]*S.zoom + S.oy]; }
-function fitPage(){ const p = cur(); if (!p) return; const vw = view.clientWidth, vh = view.clientHeight, W = PW(p), H = PH(p); S.zoom = Math.min((vw-40)/W, (vh-40)/H); S.ox = (vw - W*S.zoom)/2; S.oy = (vh - H*S.zoom)/2; render(); }
-function fitWidth(){ const p = cur(); if (!p) return; const vw = view.clientWidth, W = PW(p); S.zoom = (vw-40)/W; S.ox = 20; S.oy = 20; render(); }
-function zoomAt(f, sx, sy){ const nz = clamp(S.zoom*f, 0.02, 60); S.ox = sx - (sx - S.ox)*(nz/S.zoom); S.oy = sy - (sy - S.oy)*(nz/S.zoom); S.zoom = nz; render(); }
+const fitZoom = p => Math.min((view.clientWidth-40)/PW(p), (view.clientHeight-40)/PH(p));
+function fitPage(){ const p = cur(); if (!p) return; const vw = view.clientWidth, vh = view.clientHeight, W = PW(p), H = PH(p); S.zoom = Math.min((vw-40)/W, (vh-40)/H); S.ox = (vw - W*S.zoom)/2; S.oy = (vh - H*S.zoom)/2; S.fitOn = true; render(); }
+function fitWidth(){ const p = cur(); if (!p) return; const vw = view.clientWidth, W = PW(p); S.zoom = (vw-40)/W; S.ox = 20; S.oy = 20; S.fitOn = false; render(); }
+function zoomAt(f, sx, sy){ const nz = clamp(S.zoom*f, 0.02, 60); S.ox = sx - (sx - S.ox)*(nz/S.zoom); S.oy = sy - (sy - S.oy)*(nz/S.zoom); S.zoom = nz; S.fitOn = false; render(); }
 const zoomCenter = f => zoomAt(f, view.clientWidth/2, view.clientHeight/2);
 
 /* ---------- Undo / redo ---------- */
 const strip = (k, v) => k.startsWith('_') ? undefined : v;
 function snapshot(){ return JSON.stringify(S.doc.pages.map(p => ({rot:p.rot, mm:p.mm, scaleLabel:p.scaleLabel, schedOff:p.schedOff, anns:p.anns})), strip); }
-function checkpoint(){ S.undo.push(snapshot()); if (S.undo.length > 150) S.undo.shift(); S.redo = []; updateUndoBtns(); }
-function restore(json){
-  JSON.parse(json).forEach((d, i) => {
+function checkpoint(){ S.undo.push(snapshot()); trimUndo(); S.redo = []; updateUndoBtns(); }
+/* Adding, deleting or moving pages changes the document itself, so those steps also remember its pages and file */
+function structSnapshot(){
+  const d = S.doc;
+  return {json:snapshot(), cur:S.cur, pdf:S.pdf, imgs:S.imgs.slice(), doc:{type:d.type, mime:d.mime, bytes:d.bytes, srcPages:d.srcPages, blankSizes:d.blankSizes && d.blankSizes.slice(), pages:d.pages.slice()}};
+}
+function trimUndo(){
+  if (S.undo.length > 150) S.undo.shift();
+  const st = S.undo.map((x, i) => typeof x === 'string' ? -1 : i).filter(i => i >= 0);
+  if (st.length > 8) S.undo.splice(0, st[st.length - 8]);   // each one holds a copy of the file
+}
+const snapLike = x => typeof x === 'string' ? snapshot() : structSnapshot();
+function restore(entry){
+  const st = typeof entry === 'string' ? null : entry;
+  if (st){ Object.assign(S.doc, st.doc, {pages:st.doc.pages.slice()}); S.pdf = st.pdf; S.imgs = st.imgs.slice(); }
+  JSON.parse(st ? st.json : entry).forEach((d, i) => {
     const p = S.doc.pages[i];
-    if (p.rot !== d.rot){ p.rot = d.rot; p.bg = null; renderThumb(i); }
+    if (p.rot !== d.rot){ p.rot = d.rot; p.bg = null; if (!st) renderThumb(i); }
     p.mm = d.mm; p.scaleLabel = d.scaleLabel; p.schedOff = d.schedOff; p.anns = d.anns;
   });
-  S.sel = null; markDirty(); updateAll();
+  S.sel = null;
+  if (st){ S.cur = clamp(st.cur, 0, S.doc.pages.length - 1); S.doc.pages.forEach((p, j) => { if (j !== S.cur) p.bg = null; }); buildThumbs(); fitPage(); }
+  markDirty(); updateAll();
 }
-function undo(){ if (!S.doc) return; commitEditor(); if (!S.undo.length) return; cancelDrawing(); S.redo.push(snapshot()); restore(S.undo.pop()); }
-function redo(){ if (!S.doc) return; commitEditor(); if (!S.redo.length) return; cancelDrawing(); S.undo.push(snapshot()); restore(S.redo.pop()); }
+function undo(){
+  if (!S.doc) return; commitEditor();
+  if (S.drawing && CLICK_TOOLS.has(S.drawing.type)){   // part-way through a pipe or polygon: take back the last point
+    const pts = S.drawing.pts;
+    if (pts.length <= 2) cancelDrawing(); else { pts.splice(-2, 2, pts[pts.length-3].slice()); S.snap = null; render(); }
+    S.lastClick = null; return;
+  }
+  if (!S.undo.length) return; cancelDrawing(); const u = S.undo.pop(); S.redo.push(snapLike(u)); restore(u); }
+function redo(){ if (!S.doc) return; commitEditor(); if (!S.redo.length) return; cancelDrawing(); const u = S.redo.pop(); S.undo.push(snapLike(u)); restore(u); }
 function updateUndoBtns(){ $('#btnUndo').disabled = !S.undo.length; $('#btnRedo').disabled = !S.redo.length; }
 
 let listTimer = null;
@@ -1717,7 +1845,7 @@ async function decodeTiff(bytes){
 function confirmLeave(){
   if (!S.doc || !S.dirty) return Promise.resolve(true);
   return new Promise(res => {
-    modal('Save changes first?', `<p style="margin:0">“${esc(S.doc.name || 'This drawing')}” has changes that haven\'t been saved to a file yet.</p><p class="muted" style="margin:8px 0 0">If you don\'t save, the last session can still be restored from the welcome screen until you change something else.</p>`, [
+    modal('Save changes first?', `<p style="margin:0">“${esc(S.doc.name || 'This drawing')}” has changes that haven\'t been saved to a file yet.</p><p class="muted" style="margin:8px 0 0">If you don\'t save, it stays in <b>Recent drawings</b> on the welcome screen of this device for now.</p>`, [
       {label:'Cancel', fn: () => { res(false); }},
       {label:"Don't save", cls:'danger', fn: () => { res(true); }},
       {label:'Save first', cls:'primary', fn: () => { modalEl._onClose = null; saveProject(false).then(() => res(!S.dirty), () => res(false)); }},
@@ -1764,57 +1892,81 @@ function drawPdfGrid(pg, w, h, grid){   // w, h in mm
 }
 function whiteCanvas(w, h){ const cv = document.createElement('canvas'); cv.width = Math.max(1, Math.round(w)); cv.height = Math.max(1, Math.round(h)); const c = cv.getContext('2d'); c.fillStyle = '#fff'; c.fillRect(0, 0, cv.width, cv.height); return cv; }
 /* Adds a blank page (same size and scale as the current one) after the current page. */
-async function addBlankPage(){
-  if (!S.doc) return;
-  commitEditor(); cancelDrawing();
-  const d = S.doc, ref = cur(), at = S.cur + 1;
+/* Run a change to the document's pages as one undoable step. Image documents become PDFs first,
+   so pages can be added, moved and deleted freely; markups and scale carry over. */
+let structBusy = false;
+async function changePages(busy, fail, fn){
+  if (!S.doc || structBusy) return null;
+  commitEditor(); cancelDrawing(); structBusy = true;
+  const d = S.doc, snap = structSnapshot();
   try {
-    showBusy('Adding page…');
-    let np;
-    if (d.type === 'pdf'){
-      const pp = await S.pdf.getPage(S.cur + 1), base = pp.getViewport({scale:1, rotation:0});
-      const {PDFDocument} = PDFLib, out = await PDFDocument.load(d.bytes, {ignoreEncryption:true});
-      const pg = out.insertPage(at, [base.width, base.height]);
-      if (d.blank && d.blank.grid > 0) drawPdfGrid(pg, base.width*25.4/72, base.height*25.4/72, d.blank.grid);
-      d.bytes = await out.save();
-      S.pdf = await pdfjsLib.getDocument({data: d.bytes.slice()}).promise;
-      np = newPage(base.width, base.height);
-    } else {
-      const w = ref.w, h = ref.h;
-      S.imgs.splice(at, 0, whiteCanvas(w, h));
-      d.blankSizes = d.blankSizes || [];
-      d.blankSizes.splice(at - d.srcPages, 0, [w, h]);
-      np = newPage(w, h);
+    showBusy(busy);
+    if (d.type !== 'pdf'){
+      const c = await imageDocToPdf(d);
+      if (S.doc !== d) return null;
+      Object.assign(d, {type:'pdf', mime:'application/pdf', bytes:c.bytes, pages:c.pages, srcPages:0, blankSizes:[]}); S.imgs = [];
     }
-    np.mm = ref.mm; np.scaleLabel = ref.scaleLabel; np.ratio = ref.ratio;
-    d.pages.splice(at, 0, np);
-    S.undo = []; S.redo = []; updateUndoBtns();
+    const out = await PDFLib.PDFDocument.load(d.bytes, {ignoreEncryption:true});
+    const pages = d.pages.slice(), at = await fn(out, pages);
+    const bytes = at == null ? null : await out.save(), pdf = bytes && await pdfjsLib.getDocument({data: bytes.slice()}).promise;
+    if (S.doc !== d) return null;
+    if (!bytes){ restoreQuiet(d, snap); return null; }
+    d.bytes = bytes; S.pdf = pdf; d.pages = pages;
+    S.undo.push(snap); trimUndo(); S.redo = []; updateUndoBtns();
     setDirty(true); scheduleAutosave();
     buildThumbs(); gotoPage(at);
-    toast(`✓ Blank page ${at + 1} added.`, 3000, 'ok');
-  } catch (e) { console.error(e); toast('Could not add a page: ' + (e.message || e), 6000, 'err'); }
-  finally { hideBusy(); }
+    return at;
+  } catch (e) { console.error(e); if (S.doc === d) restoreQuiet(d, snap); toast(fail + ': ' + (e.message || e), 6000, 'err'); return null; }
+  finally { structBusy = false; hideBusy(); }
 }
+function restoreQuiet(d, snap){ Object.assign(d, snap.doc); S.pdf = snap.pdf; S.imgs = snap.imgs; render(); }
+const IMG_PT = 0.75;   // image pixels to points (96 dpi)
+async function imageDocToPdf(d){
+  const pdf = await PDFLib.PDFDocument.create(), pages = [], k = IMG_PT;
+  for (let i = 0; i < d.pages.length; i++){
+    const im = S.imgs[i], p = d.pages[i], jpeg = d.mime === 'image/jpeg', whole = i === 0 && d.srcPages === 1;
+    let emb = null;
+    if (whole && (d.mime === 'image/png' || (jpeg && jpegOrientation(d.bytes) === 1))){ try { emb = jpeg ? await pdf.embedJpg(d.bytes) : await pdf.embedPng(d.bytes); } catch (e) { console.warn(e); } }
+    if (!emb){ const q = await canvasToEmbeddable(im, p.w, p.h, jpeg, EXPORT_MAX); emb = q.kind === 'jpg' ? await pdf.embedJpg(q.bytes) : await pdf.embedPng(q.bytes); }
+    pdf.addPage([p.w*k, p.h*k]).drawImage(emb, {x:0, y:0, width:p.w*k, height:p.h*k});
+    const sc = q => q.map(v => v*k), np = newPage(p.w*k, p.h*k);
+    Object.assign(np, {rot:p.rot, mm: p.mm ? p.mm/k : p.mm, scaleLabel:p.scaleLabel, ratio:p.ratio, schedOff:p.schedOff});
+    np.anns = JSON.parse(JSON.stringify(p.anns, strip));
+    np.anns.forEach(a => { a.pts = a.pts.map(sc); if (a.src) a.src = sc(a.src); (a.erase || []).forEach(e => { e.pts = e.pts.map(sc); }); });
+    pages.push(np);
+  }
+  return {bytes: await pdf.save(), pages};
+}
+async function addBlankPage(){
+  const at = S.cur + 1;
+  const r = await changePages('Adding page…', 'Could not add a page', async (out, pages) => {
+    const ref = pages[at - 1], d = S.doc, pp = await srcPage(out, at - 1), pg = out.insertPage(at, pp);
+    if (d.blank && d.blank.grid > 0) drawPdfGrid(pg, pp[0]*25.4/72, pp[1]*25.4/72, d.blank.grid);
+    const np = newPage(...pp); np.mm = ref.mm; np.scaleLabel = ref.scaleLabel; np.ratio = ref.ratio;
+    pages.splice(at, 0, np); return at;
+  });
+  if (r != null) toast(`✓ Blank page ${at + 1} added.`, 3000, 'ok');
+}
+/* Unrotated size of a page as it is shown */
+async function srcPage(out, i){ const p = out.getPage(i), {width, height} = p.getCropBox(); return p.getRotation().angle % 180 ? [height, width] : [width, height]; }
 async function deletePage(){
   if (!S.doc) return;
-  const d = S.doc, i = S.cur;
-  if (d.pages.length < 2){ toast('A document needs at least one page.'); return; }
-  if (d.type !== 'pdf' && i < d.srcPages){ toast('Only pages you added can be deleted from an image document.'); return; }
-  const n = d.pages[i].anns.length;
-  if (!(await ask('Delete page ' + (i + 1) + '?', n ? `This page and its ${n} markup${n > 1 ? 's' : ''} will be removed. This can't be undone.` : 'This page will be removed. This can\'t be undone.', 'Delete page', 'Cancel'))) return;
-  commitEditor(); cancelDrawing();
-  try {
-    if (d.type === 'pdf'){
-      const {PDFDocument} = PDFLib, out = await PDFDocument.load(d.bytes, {ignoreEncryption:true});
-      out.removePage(i); d.bytes = await out.save();
-      S.pdf = await pdfjsLib.getDocument({data: d.bytes.slice()}).promise;
-    } else { S.imgs.splice(i, 1); d.blankSizes.splice(i - d.srcPages, 1); }
-    d.pages.splice(i, 1);
-    S.undo = []; S.redo = []; updateUndoBtns();
-    setDirty(true); scheduleAutosave();
-    buildThumbs(); gotoPage(Math.min(i, d.pages.length - 1));
-    toast('Page deleted.', 3000);
-  } catch (e) { console.error(e); toast('Could not delete the page: ' + (e.message || e), 6000, 'err'); }
+  if (S.doc.pages.length < 2){ toast('A document needs at least one page.'); return; }
+  const i = S.cur;
+  const r = await changePages('Deleting page…', 'Could not delete the page', (out, pages) => { out.removePage(i); pages.splice(i, 1); return Math.min(i, pages.length - 1); });
+  if (r != null) toast(`Page ${i + 1} deleted. Undo brings it back.`, 4000);
+}
+async function movePage(from, to){
+  if (!S.doc || to < 0 || to >= S.doc.pages.length || from === to) return;
+  const r = await changePages('Moving page…', 'Could not move the page', (out, pages) => {
+    const pg = out.getPage(from);
+    for (const k of ['Resources', 'MediaBox', 'CropBox', 'Rotate']){   // settings a page inherits from its old place in the file
+      const n = PDFLib.PDFName.of(k), v = pg.node.getInheritableAttribute(n); if (v && !pg.node.get(n)) pg.node.set(n, v);
+    }
+    out.removePage(from); out.insertPage(to, pg);
+    pages.splice(to, 0, pages.splice(from, 1)[0]); return to;
+  });
+  if (r != null) toast(`✓ Moved to page ${to + 1}.`, 2500, 'ok');
 }
 async function createBlank({size, orient, scale, grid, name}){
   try {
@@ -1829,38 +1981,43 @@ async function createBlank({size, orient, scale, grid, name}){
     S.fileHandle = null; S.doc.blank = {grid};
     if (scale > 0) S.doc.pages.forEach(p => { p.mm = 25.4/72*scale; p.scaleLabel = `1:${scale}`; p.ratio = scale; });
     updateAll();
-    toast(`✓ Blank ${size} ${orient} canvas ready${scale > 0 ? ' at 1:' + scale : ''}. Draw away – straight lines lock to 45°/90° (Alt for any angle).`, 6000, 'ok');
+    toast(`✓ Blank ${size} ${orient} canvas ready${scale > 0 ? ' at 1:' + scale : ''}. Draw away.`, 6000, 'ok');
   } catch (e) { console.error(e); toast('Could not create the blank canvas: ' + (e.message || e), 6000, 'err'); }
 }
 async function closeDoc(){
   if (!(await confirmLeave())) return;
+  await flushAutosave();
   commitEditor(); cancelDrawing();
   S.doc = null; S.pdf = null; S.imgs = []; S.sel = null; S.undo = []; S.redo = []; S.fileHandle = null; S.dirty = false;
   $('#saveState').hidden = true; $('#welcome').hidden = false;
   ['#docName', '#btnSave', '#btnExport'].forEach(x => $(x).disabled = true);
   $('#thumbs').innerHTML = '<div class="muted">No document open.</div>';
-  setTool('select'); updateAll(); render();
+  setTool('select'); updateAll(); render(); showRecents();
 }
 async function loadDoc(src, saved){
   showBusy('Opening…');
   try {
     const doc = {type:src.type, mime:src.mime, bytes:src.bytes, name:src.name, date:todayISO(), initials:settings.initials, rev:'', footer:settings.footer, units:settings.units, pages:[], assets:{}};
-    S.pdf = null; S.imgs = []; S.imgCache = {};
+    let pdf = null, imgs = [];   // only swapped in once the whole file has been read, so a bad file can't harm the open drawing
     if (src.type === 'pdf'){
-      S.pdf = await pdfjsLib.getDocument({data: src.bytes.slice()}).promise;
-      for (let i = 1; i <= S.pdf.numPages; i++){ const pp = await S.pdf.getPage(i); const vp = pp.getViewport({scale:1}); doc.pages.push(newPage(vp.width, vp.height)); }
+      pdf = await pdfjsLib.getDocument({data: src.bytes.slice()}).promise;
+      for (let i = 1; i <= pdf.numPages; i++){ const pp = await pdf.getPage(i); const vp = pp.getViewport({scale:1}); doc.pages.push(newPage(vp.width, vp.height)); }
     } else {
       const url = URL.createObjectURL(new Blob([src.bytes], {type: src.mime}));
-      if (src.mime === 'image/tiff'){ showBusy('Reading TIFF…'); S.imgs = await decodeTiff(src.bytes); }
-      else S.imgs = [await new Promise((res, rej) => { const im = new Image(); im.onload = () => res(im); im.onerror = () => rej(new Error('Image could not be read')); im.src = url; })];
-      doc.srcPages = S.imgs.length; doc.blankSizes = [];
-      if (saved && Array.isArray(saved.blankSizes)) saved.blankSizes.forEach(([w, h]) => { S.imgs.push(whiteCanvas(w, h)); doc.blankSizes.push([w, h]); });
-      S.imgs.forEach(im => doc.pages.push(newPage(im.naturalWidth || im.width, im.naturalHeight || im.height)));
+      if (src.mime === 'image/tiff'){ showBusy('Reading TIFF…'); imgs = await decodeTiff(src.bytes); if (!imgs.length) throw new Error('no pages found in that TIFF'); }
+      else imgs = [await new Promise((res, rej) => { const im = new Image(); im.onload = () => res(im); im.onerror = () => rej(new Error('Image could not be read')); im.src = url; })];
+      doc.srcPages = imgs.length; doc.blankSizes = [];
+      if (saved && Array.isArray(saved.blankSizes)) saved.blankSizes.forEach(([w, h]) => { imgs.push(whiteCanvas(w, h)); doc.blankSizes.push([w, h]); });
+      imgs.forEach(im => doc.pages.push(newPage(im.naturalWidth || im.width, im.naturalHeight || im.height)));
     }
     if (saved){
       Object.assign(doc, {name:saved.name ?? doc.name, date:saved.date || doc.date, initials:saved.initials ?? doc.initials, rev:saved.rev ?? '', footer:saved.footer ?? doc.footer, hideIds:!!saved.hideIds, units:saved.units || doc.units, assets:saved.assets || {}, blank:saved.blank || null});
       (saved.pages || []).forEach((sp, i) => { const p = doc.pages[i]; if (!p) return; p.rot = sp.rot || 0; p.mm = sp.mm || null; p.scaleLabel = sp.scaleLabel || ''; p.schedOff = !!sp.schedOff; p.anns = sp.anns || []; });
     }
+    commitEditor(); cancelDrawing();
+    await flushAutosave();   // keep the drawing being replaced in the recent list
+    doc.id = (saved && saved._id) || uid(); if (saved && saved._id) doc._savedBytes = doc.bytes;
+    S.pdf = pdf; S.imgs = imgs; S.imgCache = {};
     S.doc = doc; S.cur = 0; S.sel = null; S.undo = []; S.redo = []; S.dirty = !!saved && !!saved._autosave;
     if (S.dirty) setDirty(true); else $('#saveState').hidden = true;
     Object.keys(doc.assets).forEach(cacheAsset);
@@ -1890,7 +2047,7 @@ async function loadProject(pj, fromAutosave){
   if (!pj || !pj.source) throw new Error('Not an ADI Markup project file');
   const data = pj.source.data instanceof Uint8Array ? pj.source.data : b64ToBytes(pj.source.data);
   await loadDoc({type:pj.source.type, mime:pj.source.mime, bytes:data, name:pj.name}, Object.assign({}, pj, {_autosave: !!fromAutosave}));
-  toast(fromAutosave ? 'Previous session restored.' : `Opened “${pj.name}”.`);
+  toast(fromAutosave ? `Reopened “${pj.name}”.` : `Opened “${pj.name}”.`);
 }
 const safeName = s => (String(s || '').replace(/[\\/:*?"<>|]+/g, '-').replace(/\s+/g, ' ').trim() || 'document');
 const baseName = () => `${safeName(S.doc.name)}_${S.doc.date || todayISO()}`;
@@ -1953,10 +2110,62 @@ async function saveProject(saveAs){
 
 /* ---------- Autosave (IndexedDB, this browser only) ---------- */
 function idb(){ return new Promise((res, rej) => { const r = indexedDB.open('adi-markup', 1); r.onupgradeneeded = () => r.result.createObjectStore('kv'); r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); }); }
-async function idbSet(k, v){ const db = await idb(); return new Promise((res, rej) => { const tx = db.transaction('kv', 'readwrite'); tx.objectStore('kv').put(v, k); tx.oncomplete = res; tx.onerror = () => rej(tx.error); }); }
 async function idbGet(k){ const db = await idb(); return new Promise((res, rej) => { const tx = db.transaction('kv', 'readonly'); const r = tx.objectStore('kv').get(k); r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); }); }
-let autosaveTimer = null;
-function scheduleAutosave(){ clearTimeout(autosaveTimer); autosaveTimer = setTimeout(async () => { try { if (S.doc) await idbSet('autosave', buildProject(true)); } catch (e) { console.warn('Autosave failed', e); } }, 1500); }
+async function idbDo(fn){ const db = await idb(); return new Promise((res, rej) => { const tx = db.transaction('kv', 'readwrite'); const out = fn(tx.objectStore('kv')); tx.oncomplete = () => { db.close(); res(out); }; tx.onerror = tx.onabort = () => { db.close(); rej(tx.error || new Error('storage failed')); }; }); }
+/* Recent drawings: 'recents' lists them, 'doc:<id>' holds the markups, 'src:<id>' the original file
+   (written only when it changes, so saving a set of photos after every stroke stays quick). */
+const RECENT_MAX = 8;
+let autosaveTimer = null, autosaveJob = Promise.resolve(), autosaveWarned = false;
+function scheduleAutosave(){ clearTimeout(autosaveTimer); autosaveTimer = setTimeout(flushAutosave, 1500); }
+function flushAutosave(force){
+  if (!autosaveTimer && force !== true) return autosaveJob;
+  clearTimeout(autosaveTimer); autosaveTimer = null;
+  if (!S.doc) return autosaveJob;
+  const d = S.doc, pj = buildProject(true), bytes = pj.source.data; pj.source.data = null;
+  return autosaveJob = autosaveJob.then(() => writeRecent(d, pj, bytes)).catch(e => {
+    console.warn('Autosave failed', e);
+    if (!autosaveWarned){ autosaveWarned = true; toast('This device has no room for automatic backups – use Save regularly.', 8000, 'err'); }
+  });
+}
+async function writeRecent(d, pj, bytes){
+  let list = (await idbGet('recents') || []).filter(r => r.id !== d.id);
+  list.unshift({id:d.id, name:pj.name, at:pj.savedAt, pages:pj.pages.length, marks:pj.pages.reduce((n, p) => n + p.anns.length, 0)});
+  for (;;){
+    const drop = list.splice(RECENT_MAX);
+    try {
+      await idbDo(st => {
+        drop.forEach(r => { st.delete('doc:' + r.id); st.delete('src:' + r.id); });
+        st.put(list, 'recents'); st.put(pj, 'doc:' + d.id); if (d._savedBytes !== bytes) st.put(bytes, 'src:' + d.id);
+      });
+      break;
+    } catch (e) {   // storage full: let the oldest drawing go and try again
+      if (list.length < 2) throw e;
+      const old = list.pop(); await idbDo(st => { st.delete('doc:' + old.id); st.delete('src:' + old.id); st.put(list.slice(1), 'recents'); });
+    }
+  }
+  if (!d._savedBytes && navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});   // ask the browser not to clear it
+  d._savedBytes = bytes;
+}
+async function openRecent(id){
+  const pj = await idbGet('doc:' + id), bytes = await idbGet('src:' + id);
+  if (!pj || !bytes) throw new Error('it is no longer stored on this device');
+  pj.source.data = bytes; pj._id = id; await loadProject(pj, true); S.fileHandle = null;
+}
+async function removeRecent(id){
+  const list = (await idbGet('recents') || []).filter(r => r.id !== id);
+  await idbDo(st => { st.put(list, 'recents'); st.delete('doc:' + id); st.delete('src:' + id); }); showRecents();
+}
+async function showRecents(){
+  let list = []; try { list = await idbGet('recents') || []; } catch (e) { /* storage unavailable */ }
+  $('#restoreBox').hidden = !list.length;
+  $('#recentList').innerHTML = list.map(r => { const w = new Date(r.at); return `<li><button class="rec-open" data-rec="${esc(r.id)}"><b>${esc(r.name || 'Untitled')}</b><small>${w.toLocaleDateString('en-GB')} ${w.toLocaleTimeString('en-GB', {hour:'2-digit', minute:'2-digit'})} · ${r.pages} page${r.pages === 1 ? '' : 's'} · ${r.marks} markup${r.marks === 1 ? '' : 's'}</small></button><button class="rec-del" data-recdel="${esc(r.id)}" title="Remove from this list" aria-label="Remove ${esc(r.name || 'Untitled')} from recent drawings">×</button></li>`; }).join('');
+}
+/* The single backup kept by earlier versions becomes the first recent drawing */
+async function adoptOldBackup(){
+  const pj = await idbGet('autosave'); if (!pj || !pj.source || !pj.source.data) return null;
+  const id = uid(), bytes = pj.source.data; pj.source.data = null;
+  await writeRecent({id}, pj, bytes); await idbDo(st => st.delete('autosave')); return id;
+}
 
 /* ---------- Export ---------- */
 function overlayCanvas(page, k){
@@ -1991,35 +2200,135 @@ async function exportAs(kind){
   } catch (e) { console.error(e); toast('Export failed: ' + (e.message || e), 6000, 'err'); }
   finally { hideBusy(); }
 }
-async function exportPDF(){
-  const {PDFDocument, degrees} = PDFLib, d = S.doc;
-  let out;
-  if (d.type === 'pdf'){
-    out = await PDFDocument.load(d.bytes, {ignoreEncryption:true});
-    const pages = out.getPages();
-    for (let i = 0; i < d.pages.length; i++){
-      const page = d.pages[i], pp = await S.pdf.getPage(i+1), total = (pp.rotate + page.rot) % 360;
-      if (page.rot) pages[i].setRotation(degrees(total));
-      if (!page.anns.length && !d.footer) continue;
-      const vp = pp.getViewport({scale:1, rotation: total});
-      const cv = overlayCanvas(page, 3);
-      const img = await out.embedPng(await (await canvasBlob(cv, 'image/png')).arrayBuffer());
-      const W = vp.width, H = vp.height;
-      const p0 = vp.convertToPdfPoint(0, H), p1 = vp.convertToPdfPoint(1, H);
-      const ang = Math.atan2(p1[1]-p0[1], p1[0]-p0[0]) * 180/Math.PI;
-      pages[i].drawImage(img, {x:p0[0], y:p0[1], width:W, height:H, rotate:degrees(ang)});
-    }
-  } else {
-    out = await PDFDocument.create();
-    const asJpg = d.mime === 'image/jpeg';
-    for (let i = 0; i < d.pages.length; i++){
-      const page = d.pages[i], W = PW(page), H = PH(page);
-      const cv = await compositeCanvas(i, 1);
-      const bytes = await (await canvasBlob(cv, asJpg ? 'image/jpeg' : 'image/png', 0.93)).arrayBuffer();
-      const img = asJpg ? await out.embedJpg(bytes) : await out.embedPng(bytes);
-      const pg = out.addPage([W*0.75, H*0.75]); pg.drawImage(img, {x:0, y:0, width:W*0.75, height:H*0.75});
+/* Draws markups into a PDF as real lines and text, so they stay sharp at any zoom and can be searched.
+   It answers to the same calls as a canvas, so drawAnn() is shared by the screen and the export.
+   Coordinates are page units with y down; the caller places the finished form on the page. */
+class PdfCtx {
+  constructor(pdf){
+    this.isPdf = true; this.pdf = pdf; this.out = []; this.images = []; this.gs = {}; this.path = []; this.cp = [0, 0]; this.stack = [];
+    this.m = [1,0,0,1,0,0];
+    Object.assign(this, {fillStyle:'#000000', strokeStyle:'#000000', lineWidth:1, lineCap:'butt', lineJoin:'miter', globalAlpha:1, font:'10px sans-serif', textAlign:'left', textBaseline:'alphabetic', dash:[]});
+    this.mc = document.createElement('canvas').getContext('2d');
+  }
+  async init(){ this.fonts = {F1: await this.pdf.embedFont(PDFLib.StandardFonts.Helvetica), F2: await this.pdf.embedFont(PDFLib.StandardFonts.HelveticaBold)}; return this; }
+  static KEYS = ['fillStyle','strokeStyle','lineWidth','lineCap','lineJoin','globalAlpha','font','textAlign','textBaseline'];
+  save(){ const o = {m:this.m.slice(), dash:this.dash}; PdfCtx.KEYS.forEach(k => o[k] = this[k]); this.stack.push(o); }
+  restore(){ const o = this.stack.pop(); if (o) Object.assign(this, o); }
+  setLineDash(d){ this.dash = d.slice(); }
+  mul(a, b, c, d, e, f){ const m = this.m; this.m = [m[0]*a+m[2]*b, m[1]*a+m[3]*b, m[0]*c+m[2]*d, m[1]*c+m[3]*d, m[0]*e+m[2]*f+m[4], m[1]*e+m[3]*f+m[5]]; }
+  translate(x, y){ this.mul(1,0,0,1,x,y); }
+  scale(x, y){ this.mul(x,0,0,y,0,0); }
+  rotate(r){ const c = Math.cos(r), n = Math.sin(r); this.mul(c,n,-n,c,0,0); }
+  get k(){ return Math.sqrt(Math.abs(this.m[0]*this.m[3] - this.m[1]*this.m[2])); }
+  pt(x, y){ const m = this.m; return `${PdfCtx.n(m[0]*x + m[2]*y + m[4])} ${PdfCtx.n(m[1]*x + m[3]*y + m[5])}`; }
+  static n(v){ if (!isFinite(v)) return '0'; const r = Math.round(v*1e4)/1e4; return Object.is(r, -0) ? '0' : r.toFixed(4).replace(/\.?0+$/, ''); }
+  beginPath(){ this.path = []; this.started = false; }
+  moveTo(x, y){ this.path.push(this.pt(x, y) + ' m'); this.cp = [x, y]; this.sp = [x, y]; this.started = true; }
+  lineTo(x, y){ if (!this.started) return this.moveTo(x, y); this.path.push(this.pt(x, y) + ' l'); this.cp = [x, y]; }
+  bezierCurveTo(a, b, c, d, x, y){ if (!this.started) this.moveTo(a, b); this.path.push(`${this.pt(a, b)} ${this.pt(c, d)} ${this.pt(x, y)} c`); this.cp = [x, y]; }
+  quadraticCurveTo(a, b, x, y){ if (!this.started) this.moveTo(a, b); const [u, v] = this.cp; this.bezierCurveTo(u + (a-u)*2/3, v + (b-v)*2/3, x + (a-x)*2/3, y + (b-y)*2/3, x, y); }
+  closePath(){ if (!this.started) return; this.path.push('h'); this.cp = this.sp; }
+  rect(x, y, w, h){ this.moveTo(x, y); this.lineTo(x+w, y); this.lineTo(x+w, y+h); this.lineTo(x, y+h); this.closePath(); }
+  arc(x, y, r, a, b, ccw){ this.ellipse(x, y, r, r, 0, a, b, ccw); }
+  ellipse(x, y, rx, ry, rot, a, b, ccw){
+    const T = Math.PI*2; let d = b - a;
+    if (!ccw){ if (d >= T) d = T; else { d %= T; if (d < 0) d += T; } } else { if (d <= -T) d = -T; else { d %= T; if (d > 0) d -= T; } }
+    const c = Math.cos(rot), n = Math.sin(rot), P = (u, v) => [x + u*rx*c - v*ry*n, y + u*rx*n + v*ry*c];
+    this.lineTo(...P(Math.cos(a), Math.sin(a)));
+    const N = Math.max(1, Math.ceil(Math.abs(d)/(Math.PI/2) - 1e-9)), s = d/N, h = 4/3*Math.tan(s/4);
+    for (let i = 0; i < N && s; i++){
+      const p = a + s*i, q = p + s, cp = Math.cos(p), sp = Math.sin(p), cq = Math.cos(q), sq = Math.sin(q);
+      this.bezierCurveTo(...P(cp - h*sp, sp + h*cp), ...P(cq + h*sq, sq - h*cq), ...P(cq, sq));
     }
   }
+  arcTo(x1, y1, x2, y2, r){
+    const [x0, y0] = this.cp, a = Math.atan2(y0-y1, x0-x1), b = Math.atan2(y2-y1, x2-x1);
+    let t = Math.abs(a - b); if (t > Math.PI) t = 2*Math.PI - t;
+    if (r <= 0 || t < 1e-6 || Math.PI - t < 1e-6) return this.lineTo(x1, y1);
+    const d = r/Math.tan(t/2), p = [x1 + d*Math.cos(a), y1 + d*Math.sin(a)], q = [x1 + d*Math.cos(b), y1 + d*Math.sin(b)], h = 4/3*Math.tan((Math.PI - t)/4)*r;
+    this.lineTo(...p); this.bezierCurveTo(p[0] - h*Math.cos(a), p[1] - h*Math.sin(a), q[0] - h*Math.cos(b), q[1] - h*Math.sin(b), ...q);
+  }
+  colour(css){ this.mc.fillStyle = '#000'; this.mc.fillStyle = css; const v = this.mc.fillStyle;
+    if (v[0] === '#') return [parseInt(v.slice(1,3),16)/255, parseInt(v.slice(3,5),16)/255, parseInt(v.slice(5,7),16)/255, 1];
+    const q = v.match(/[\d.]+/g).map(Number); return [q[0]/255, q[1]/255, q[2]/255, q[3] ?? 1]; }
+  alpha(a){ a = clamp(Math.round(a*1000)/1000, 0, 1); const k = 'A' + Math.round(a*1000); this.gs[k] = a; return `/${k} gs`; }
+  ink(css, op){ const [r, g, b, a] = this.colour(css), n = PdfCtx.n; return `${this.alpha(a*this.globalAlpha)} ${n(r)} ${n(g)} ${n(b)} ${op}`; }
+  pen(){ const k = this.k, n = PdfCtx.n; return `${n(this.lineWidth*k)} w ${{butt:0, round:1, square:2}[this.lineCap]} J ${{miter:0, round:1, bevel:2}[this.lineJoin]} j [${this.dash.map(v => n(v*k)).join(' ')}] 0 d`; }
+  fill(){ if (this.path.length) this.out.push('q', this.ink(this.fillStyle, 'rg'), ...this.path, 'f', 'Q'); }
+  stroke(){ if (this.path.length) this.out.push('q', this.ink(this.strokeStyle, 'RG'), this.pen(), ...this.path, 'S', 'Q'); }
+  box(x, y, w, h, op){ const p = [this.path, this.cp, this.sp, this.started]; this.beginPath(); this.rect(x, y, w, h); this[op](); [this.path, this.cp, this.sp, this.started] = p; }
+  fillRect(x, y, w, h){ this.box(x, y, w, h, 'fill'); }
+  strokeRect(x, y, w, h){ this.box(x, y, w, h, 'stroke'); }
+  measureText(t){ this.mc.font = this.font; return this.mc.measureText(t); }
+  fillText(t, x, y){ this.text(t, x, y, false); }
+  strokeText(t, x, y){ this.text(t, x, y, true); }
+  text(t, x, y, outline){
+    t = String(t); if (!t.trim()) return;
+    const mc = this.mc, size = parseFloat(/([\d.]+)px/.exec(this.font)[1]), bold = /^(bold|[6-9]00) /.test(this.font);
+    mc.font = this.font; mc.textAlign = 'left'; mc.textBaseline = this.textBaseline; const m0 = mc.measureText(t); mc.textBaseline = 'alphabetic'; const m1 = mc.measureText(t);
+    const w = m1.width; y += m1.actualBoundingBoxAscent - m0.actualBoundingBoxAscent;
+    if (this.textAlign === 'center') x -= w/2; else if (this.textAlign === 'right') x -= w;
+    const f = bold ? 'F2' : 'F1', font = this.fonts[f]; let hex, fw;
+    try { hex = font.encodeText(t).toString(); fw = font.widthOfTextAtSize(t, size); } catch (e) { return this.textPicture(t, x, y, w, size, outline); }   // e.g. Σ or ⌀: not in the PDF's built-in fonts
+    const n = PdfCtx.n, m = this.m, tm = [m[0], m[1], -m[2], -m[3]].map(v => (Math.round(v*1e6)/1e6).toFixed(6)).join(' ');
+    this.out.push('q', outline ? this.ink(this.strokeStyle, 'RG') + ' ' + this.pen() + ' 1 Tr' : this.ink(this.fillStyle, 'rg'),
+      `BT /${f} ${n(size)} Tf ${n(fw ? w/fw*100 : 100)} Tz ${tm} ${this.pt(x, y)} Tm ${hex} Tj ET`, 'Q');
+  }
+  textPicture(t, x, y, w, size, outline){
+    const px = clamp(size*this.k*8, 48, 400), s = px/size, pad = size*0.4, cv = document.createElement('canvas');
+    cv.width = Math.ceil((w + pad*2)*s); cv.height = Math.ceil(size*2*s);
+    const c = cv.getContext('2d'); c.scale(s, s); c.font = this.font; c.lineJoin = 'round'; c.lineWidth = this.lineWidth; c.fillStyle = this.fillStyle; c.strokeStyle = this.strokeStyle;
+    if (outline) c.strokeText(t, pad, size*1.4); else c.fillText(t, pad, size*1.4);
+    this.drawImage(cv, x - pad, y - size*1.4, cv.width/s, cv.height/s);
+  }
+  drawImage(im, x, y, w, h){
+    let i = this.images.findIndex(q => q === im); if (i < 0) i = this.images.push(im) - 1;
+    const sv = this.m; this.mul(w, 0, 0, -h, x, y + h); const m = this.m.map(v => (Math.round(v*1e5)/1e5).toFixed(5)).join(' '); this.m = sv;
+    this.out.push('q', this.alpha(this.globalAlpha), m + ' cm', `/I${i} Do`, 'Q');
+  }
+  /* A markup with parts rubbed out has to go in as a picture; everything else stays as lines */
+  drawErased(a, page){
+    const b = annWorldBox(a), u = unitOf(page), pad = u*45 + ((a.style && a.style.lw) || 2)*u*2, x = b[0]-pad, y = b[1]-pad, w = b[2]-b[0]+pad*2, h = b[3]-b[1]+pad*2;
+    const k = Math.min(6, 4000/Math.max(w, h), Math.sqrt(OVERLAY_MAX/(w*h))), cv = document.createElement('canvas'); cv.width = Math.ceil(w*k); cv.height = Math.ceil(h*k);
+    const c = cv.getContext('2d'); c.setTransform(k, 0, 0, k, -x*k, -y*k); drawAnn(c, a, page);
+    this.drawImage(cv, x, y, cv.width/k, cv.height/k);
+  }
+  async form(W, H){
+    const {PDFName} = PDFLib, x = {}, g = {}, ctx = this.pdf.context;
+    for (let i = 0; i < this.images.length; i++){
+      const im = this.images[i], url = im.src || ''; let e = null;
+      if (/^data:image\/jpeg/.test(url)){ try { const b = b64ToBytes(url.slice(url.indexOf(',') + 1)); if (jpegOrientation(b) === 1) e = await this.pdf.embedJpg(b); } catch (err) { console.warn(err); } }
+      if (!e){ const q = await canvasToEmbeddable(im, im.naturalWidth || im.width || 1, im.naturalHeight || im.height || 1, false); e = await this.pdf.embedPng(q.bytes); }
+      x['I' + i] = e.ref;
+    }
+    for (const k in this.gs) g[k] = ctx.obj({ca:this.gs[k], CA:this.gs[k]});
+    return ctx.register(ctx.flateStream(this.out.join('\n'), {Type:'XObject', Subtype:'Form', BBox:[0, 0, W, H], Resources:{Font:{F1:this.fonts.F1.ref, F2:this.fonts.F2.ref}, XObject:x, ExtGState:g}}));
+  }
+}
+async function exportPDF(){
+  const {PDFDocument, degrees} = PDFLib, d = S.doc, src = d.type === 'pdf' ? {bytes:d.bytes, pages:d.pages} : await imageDocToPdf(d);
+  const out = await PDFDocument.load(src.bytes, {ignoreEncryption:true}), view = await pdfjsLib.getDocument({data: src.bytes.slice()}).promise, pages = out.getPages();
+  await Promise.all(Object.keys(d.assets).map(cacheAsset));
+  for (let i = 0; i < src.pages.length; i++){
+    const page = src.pages[i], pp = await view.getPage(i+1), total = (pp.rotate + page.rot) % 360;
+    if (page.rot) pages[i].setRotation(degrees(total));
+    if (!page.anns.length && !d.footer) continue;
+    if (src.pages.length > 3) showBusy(`Exporting page ${i + 1} of ${src.pages.length}…`);
+    const vp = pp.getViewport({scale:1, rotation: total}), W = vp.width, H = vp.height;
+    const o = vp.convertToPdfPoint(0, 0), ux = vp.convertToPdfPoint(1, 0), uy = vp.convertToPdfPoint(0, 1);
+    let ref, m = [ux[0]-o[0], ux[1]-o[1], uy[0]-o[0], uy[1]-o[1], o[0], o[1]];
+    try {
+      const c = await new PdfCtx(out).init();
+      page.anns.forEach(a => drawAnn(c, a, page)); drawFooter(c, page);
+      ref = await c.form(W, H);
+    } catch (e) {   // never lose an export: fall back to a picture of the markups
+      console.error('Sharp export failed on page ' + (i + 1), e);
+      const cv = overlayCanvas(page, 3), c = await new PdfCtx(out).init(); c.drawImage(cv, 0, 0, W, H); ref = await c.form(W, H);
+    }
+    const name = pages[i].node.newXObject('ADIMarkup', ref);
+    pages[i].pushOperators(PDFLib.pushGraphicsState(), PDFLib.concatTransformationMatrix(...m), PDFLib.drawObject(name), PDFLib.popGraphicsState());
+  }
+  view.destroy();
   out.setTitle(d.name || 'Document'); out.setAuthor(['ADI Climate Systems', d.initials].filter(Boolean).join(' – ')); out.setCreator('ADI Markup'); out.setModificationDate(new Date());
   const bytes = await out.save();
   const n = await saveBlob(new Blob([bytes], {type:'application/pdf'}), `${baseName()}.pdf`, 'PDF document', 'application/pdf', '.pdf');
@@ -2079,27 +2388,53 @@ function setTool(t){
 }
 function cancelDrawing(){ if (S.doc) S.doc.pages.forEach(p => p.anns.forEach(a => delete a._live)); S.drawing = null; S.snap = null; render(); }
 
+/* Fingers and palms on the glass are forgotten the moment the Pencil lands, so the Pencil always draws. */
+function dropTouches(){
+  const ids = [...S.pointers].filter(([, v]) => v[2] === 'touch').map(([id]) => id);
+  if (!ids.length) return;
+  ids.forEach(id => S.pointers.delete(id));
+  const g = S.gest, recent = g && performance.now() - g.t < 700; S.gest = null;
+  S.pinch = null; S.pendingClick = null; S.hover = null; S.touchPt = null;
+  const moved = S.drag && S.drag.moved && S.drag.mode !== 'pan';
+  endDrag();
+  if (S.drawing && !CLICK_TOOLS.has(S.drawing.type)) cancelDrawing();
+  if (recent){   // the palm landed just before the tip: put back anything it shifted
+    if (moved && typeof S.undo[S.undo.length-1] === 'string'){ restore(S.undo.pop()); updateUndoBtns(); }
+    S.ox = g.ox; S.oy = g.oy; S.zoom = g.zoom; render();
+  }
+}
+function endDrag(){
+  const dr = S.drag; S.drag = null; view.classList.remove('panning');
+  if (dr && dr.moved && dr.mode !== 'pan'){ S.snap = null; markDirty(); updateProps(); }
+}
+const isPalm = e => S.pencilOnly && Math.max(e.width || 0, e.height || 0) > 70;
+const PLACE_TOOLS = new Set(['text','stamp','symbols','signature','legend','edittext']);
 function onDown(e){
   if (!S.doc) return;
   e.preventDefault();
   noteInput(e);
-  if (e.pointerType === 'touch' && S.penDown) return;          // palm resting on the screen while the Pencil is down
-  if (e.pointerType === 'pen') S.penDown = true;
+  const touch = e.pointerType === 'touch';
+  if (S.penDown && performance.now() - S.penAt > 5000) S.penDown = false;   // a lost "Pencil up" must never lock fingers out
+  if (touch && (S.penDown || isPalm(e))) return;               // hand resting on the screen
+  if (e.pointerType === 'pen'){ dropTouches(); S.penDown = true; S.penAt = performance.now(); }
+  if (touch){
+    if (!S.pointers.size) S.gest = {t:performance.now(), n:0, moved:false, p:{}, ox:S.ox, oy:S.oy, zoom:S.zoom};
+    if (S.gest){ S.gest.p[e.pointerId] = [e.clientX, e.clientY]; S.gest.n = Math.max(S.gest.n, S.pointers.size + 1); }
+  }
   if (document.activeElement && document.activeElement !== document.body && !(editor && document.activeElement === editor.ta)) document.activeElement.blur();
-  S.pointers.set(e.pointerId, [e.clientX, e.clientY]);
-  if (S.pointers.size === 2){ // pinch / two-finger pan (keeps a pipe or polygon that is being drawn)
-    S.pendingClick = null;
+  S.pointers.set(e.pointerId, [e.clientX, e.clientY, e.pointerType]);
+  if (S.pointers.size >= 2){ // pinch / two-finger pan (keeps a pipe or polygon that is being drawn)
+    S.pendingClick = null; S.hover = null; S.touchPt = null;
     if (S.drawing && !CLICK_TOOLS.has(S.drawing.type)) cancelDrawing();
-    S.drag = null;
-    const [a, b] = [...S.pointers.values()];
-    S.pinch = {d: Math.hypot(b[0]-a[0], b[1]-a[1]), m: [(a[0]+b[0])/2, (a[1]+b[1])/2]};
+    endDrag(); startPinch();
     return;
   }
   try { canvas.setPointerCapture(e.pointerId); } catch (err) {}
   commitEditor();
   const p = toPage(e);
-  if (e.button === 1 || e.button === 2 || S.tool === 'pan' || S.space || (S.pencilOnly && e.pointerType === 'touch' && S.tool !== 'select')){ startPan(e); return; }
+  if (e.button === 1 || e.button === 2 || S.tool === 'pan' || S.space || (S.pencilOnly && touch)){ startPan(e); return; }
   if (e.button !== 0) return;
+  S.touchPt = touch ? p : null;
   const page = cur(), t = S.tool;
 
   if (t === 'select'){
@@ -2141,6 +2476,7 @@ function onDown(e){
   }
   if (FREE_TOOLS.has(t)){
     S.drawing = {id:uid(), type:t, pts:[q], style, _tool:t};
+    if (t === 'pen' && settings.pressure && e.pointerType === 'pen') S.drawing.pr = [e.pressure || 0.5];
     if (t === 'eraser'){
       const tg = eraseTargetAnn(page);
       S.drawing._target = tg ? tg.id : (S.eraseTarget === 'bg' ? 'bg' : 'all');
@@ -2149,6 +2485,13 @@ function onDown(e){
     return;
   }
   if (CLICK_TOOLS.has(t)){ S.pendingClick = {id:e.pointerId}; return; }   // point is added on release, so a second finger can still pan/zoom
+  if (PLACE_TOOLS.has(t)){   // touch and Pencil place on release, so a pinch never leaves a stray stamp or symbol
+    if (e.pointerType === 'mouse') placeAt(p, e);
+    else { S.pendingClick = {id:e.pointerId, place:true}; if (t === 'symbols'){ S.hover = p; render(); } }
+  }
+}
+function placeAt(p, e){
+  const page = cur(), t = S.tool, style = {...S.styles[toolType(t) || t] || {}};
   if (t === 'edittext'){ editPdfTextAt(p, e.pointerType); return; }
   if (t === 'text'){
     checkpoint();
@@ -2301,29 +2644,52 @@ async function editPdfTextAt(p, ptrType){
   editText(ta, false);
 }
 
-function startPan(e){ S.drag ={mode:'pan', sx:e.clientX, sy:e.clientY, ox:S.ox, oy:S.oy}; view.classList.add('panning'); }
+function startPinch(){ const [a, b] = [...S.pointers.values()]; S.pinch = {d: Math.hypot(b[0]-a[0], b[1]-a[1]) || 1, m: [(a[0]+b[0])/2, (a[1]+b[1])/2]}; }
+function startPan(e){
+  const hand = S.pencilOnly && e.pointerType === 'touch', now = performance.now();
+  S.drag = {mode:'pan', sx:e.clientX, sy:e.clientY, x0:e.clientX, y0:e.clientY, t:now, ox:S.ox, oy:S.oy,
+    slop: hand ? 10 : 0,   // a resting hand wobbles: only a real drag pans
+    dead: hand && S.tool !== 'pan' && (!!settings.fingerIgnore || now - (S.penUpAt || -1e9) < 500)};
+  view.classList.add('panning');
+}
+/* Quick sideways flick while the whole width is showing: turn the page */
+function trySwipe(e, dr){
+  if (e.pointerType !== 'touch' || dr.dead || S.doc.pages.length < 2 || performance.now() - dr.t > 500) return false;
+  const dx = e.clientX - dr.x0, dy = e.clientY - dr.y0;
+  if (Math.abs(dx) < 70 || Math.abs(dx) < Math.abs(dy)*2.5 || PW(cur())*S.zoom > view.clientWidth + 4) return false;
+  const i = S.cur + (dx < 0 ? 1 : -1);
+  S.ox = dr.ox; S.oy = dr.oy; render();
+  if (i >= 0 && i < S.doc.pages.length) gotoPage(i);
+  return true;
+}
 
 function onMove(e){
   if (!S.doc) return;
-  if (e.pointerType === 'touch' && S.penDown && !e._synthetic) return;   // ignore the palm while the Pencil is drawing
-  if (S.pointers.has(e.pointerId)) S.pointers.set(e.pointerId, [e.clientX, e.clientY]);
-  if (!e._synthetic) S.lastMove = {clientX:e.clientX, clientY:e.clientY, pointerId:e.pointerId, pointerType:e.pointerType, buttons:e.buttons, shiftKey:e.shiftKey};
-  if (S.tool === 'symbols' && e.pointerType !== 'touch'){ S.hover = toPage(e); render(); }
+  if (e.pointerType === 'touch' && !e._synthetic && !S.pointers.has(e.pointerId)) return;   // a hand we are ignoring
+  if (e.pointerType === 'pen') S.penAt = performance.now();
+  if (S.pointers.has(e.pointerId) && !e._synthetic) S.pointers.set(e.pointerId, [e.clientX, e.clientY, e.pointerType]);
+  if (S.gest && S.gest.p[e.pointerId]){ const q = S.gest.p[e.pointerId]; if (Math.hypot(e.clientX - q[0], e.clientY - q[1]) > 14) S.gest.moved = true; }
+  if (!e._synthetic) S.lastMove = {clientX:e.clientX, clientY:e.clientY, pointerId:e.pointerId, pointerType:e.pointerType, buttons:e.buttons, shiftKey:e.shiftKey, altKey:e.altKey};
+  if (S.tool === 'symbols' && (e.pointerType !== 'touch' || S.pendingClick)){ S.hover = toPage(e); render(); }
   if (S.tool === 'edittext' && e.pointerType !== 'touch' && !S.drag && !editor){
     const page = cur(), L = textLineAt(textLinesNow(page), toPage(e), 3/S.zoom), h = L ? {page, L} : null;
     if ((h && h.L) !== (S.hoverTxt && S.hoverTxt.L)){ S.hoverTxt = h; render(); }
   }
-  if (S.pinch && S.pointers.size === 2){
+  if (S.pinch && S.pointers.size >= 2){
     const [a, b] = [...S.pointers.values()], d = Math.hypot(b[0]-a[0], b[1]-a[1]), m = [(a[0]+b[0])/2, (a[1]+b[1])/2];
     const r = canvas.getBoundingClientRect();
     S.ox += m[0] - S.pinch.m[0]; S.oy += m[1] - S.pinch.m[1];
-    zoomAt(d / S.pinch.d, m[0] - r.left, m[1] - r.top);
-    S.pinch = {d, m}; return;
+    zoomAt((d || 1) / S.pinch.d, m[0] - r.left, m[1] - r.top);
+    S.pinch = {d: d || 1, m}; return;
   }
   let p = toPage(e);
+  if (S.touchPt){ S.touchPt = p; render(); }
   const dr = S.drag;
   if (dr){
-    if (dr.mode === 'pan'){ S.ox = dr.ox + e.clientX - dr.sx; S.oy = dr.oy + e.clientY - dr.sy; render(); return; }
+    if (dr.mode === 'pan'){
+      if (dr.dead) return;
+      if (dr.slop){ if (Math.hypot(e.clientX - dr.sx, e.clientY - dr.sy) < dr.slop) return; dr.slop = 0; dr.sx = e.clientX; dr.sy = e.clientY; }
+      S.ox = dr.ox + e.clientX - dr.sx; S.oy = dr.oy + e.clientY - dr.sy; S.fitOn = false; render(); return; }
     if (dr.mode === 'move'){
       const dx = p[0] - dr.last[0], dy = p[1] - dr.last[1];
       if (!dr.moved){ if (Math.hypot(dx, dy)*S.zoom < 2) return; checkpoint(); dr.moved = true; }
@@ -2368,7 +2734,7 @@ function onMove(e){
         render(); return;
       }
       p = snapPt(p, a);
-      if (LINE_TYPES.has(a.type)){ const ref = a.pts.length === 2 ? a.pts[1-dr.i] : (a.pts[dr.i-1] || a.pts[dr.i+1]); p = angleLock(ref, p, e); }
+      if (LINE_TYPES.has(a.type)){ const ref = a.pts.length === 2 ? a.pts[1-dr.i] : (a.pts[dr.i-1] || a.pts[dr.i+1]); p = angleLock(ref, p, e, a.type); }
       if ((a.type === 'image' || a.type === 'stamp' || a.type === 'sym') && a.pts.length === 2 && !e.altKey){
         const q = a.pts[1-dr.i], ar = dr.ar || (dr.ar = (b => b[2]/(b[3] || 1))(box(a.pts)));
         let dx = p[0]-q[0], dy = p[1]-q[1];
@@ -2381,13 +2747,20 @@ function onMove(e){
   const d = S.drawing;
   if (!d){ S.snap = null; if (SNAP_TOOLS.has(S.tool) && e.pointerType === 'mouse'){ snapPt(p); render(); } return; }
   if (FREE_TOOLS.has(d.type)){
-    if (e.buttons & 1){ const l = d.pts[d.pts.length-1]; if (dist(l, p)*S.zoom > 1.5){ d.pts.push(p); render(); } }
-    return;
+    if (!(e.buttons & 1)) return;
+    const evs = !e._synthetic && e.getCoalescedEvents ? e.getCoalescedEvents() : [];   // every point the Pencil reported, not one per frame
+    for (const ev of evs.length ? evs : [e]){
+      const q = toPage(ev).map(v => Math.round(v*100)/100), l = d.pts[d.pts.length-1];
+      if (dist(l, q)*S.zoom <= 1.5) continue;
+      d.pts.push(q);
+      if (d.pr) d.pr.push(Math.round((ev.pressure || 0.5)*100)/100);
+    }
+    render(); return;
   }
   if (SNAP_TOOLS.has(S.tool)) p = snapPt(p);
   const anchor = d.pts[d.pts.length-2];
   if (['rect','ellipse','cloud','hlbox','whiteout'].includes(d.type) || d._tool === 'movearea'){ if (e.shiftKey || S.squareLock) p = constrainSquare(anchor, p); }
-  else p = angleLock(anchor, p, e);
+  else p = angleLock(anchor, p, e, d.type);
   d.pts[d.pts.length-1] = p; render();
 }
 
@@ -2403,24 +2776,54 @@ function addClickPoint(p, e){
   const d = S.drawing, fp = d.pts[0];
   if (last && now - last.time < 380 && Math.hypot(e.clientX - last.xy[0], e.clientY - last.xy[1]) < 14){ S.lastClick = null; finishClickShape(); return; }
   if (d.pts.length > 3 && dist(q, fp) < 1e-6 && t !== 'run'){ d.pts.pop(); finishClickShape(); return; }
-  q = angleLock(d.pts[d.pts.length-2], q, e);
+  q = angleLock(d.pts[d.pts.length-2], q, e, d.type);
   d.pts[d.pts.length-1] = q; d.pts.push(q.slice()); render();
 }
 function checkDoubleTap(e){
   const now = performance.now(), last = S.lastTap; S.lastTap = {time:now, xy:[e.clientX, e.clientY]};
   if (last && now - last.time < 350 && Math.hypot(e.clientX - last.xy[0], e.clientY - last.xy[1]) < 20){ S.lastTap = null; onDbl(e); }
 }
+/* Two-finger tap = undo, three-finger tap = redo */
+function tapGesture(){
+  const g = S.gest; S.gest = null;
+  if (!g || g.moved || g.n < 2 || g.n > 3 || performance.now() - g.t > 400) return;
+  S.ox = g.ox; S.oy = g.oy; S.zoom = g.zoom; render();
+  if (g.n === 2){ if (S.undo.length || S.drawing){ undo(); toast('↶ Undo', 900); } }
+  else if (S.redo.length){ redo(); toast('↷ Redo', 900); }
+}
+/* The system took the touch away (app switch, notification, edge swipe): leave nothing half-drawn */
+function onCancel(e){
+  if (e.pointerType === 'pen' && S.drawing && FREE_TOOLS.has(S.drawing.type) && S.drawing.pts.length > 8){ onUp(e); return; }   // keep a real Pencil stroke
+  if (!S.pointers.delete(e.pointerId)) return;
+  if (e.pointerType === 'pen'){ S.penDown = false; S.penUpAt = performance.now(); }
+  S.gest = null; S.pendingClick = null; S.hover = null; S.touchPt = null;
+  if (S.pinch){ if (S.pointers.size < 2) S.pinch = null; return; }
+  endDrag();
+  if (S.drawing && !CLICK_TOOLS.has(S.drawing.type)) cancelDrawing();
+  render();
+}
 function onUp(e){
   if (!S.pointers.delete(e.pointerId)) return;   // a touch we ignored (e.g. a palm while the Pencil is down)
-  if (e.pointerType === 'pen') S.penDown = false;
-  if (S.pinch){ if (S.pointers.size < 2) S.pinch = null; S.pendingClick = null; return; }
+  if (e.pointerType === 'pen'){ S.penDown = false; S.penUpAt = performance.now(); }
+  S.touchPt = null;
+  if (S.pinch){
+    if (S.pointers.size < 2) S.pinch = null; else startPinch();
+    S.pendingClick = null; return;
+  }
+  if (S.gest && S.gest.n >= 2){ if (!S.pointers.size) tapGesture(); return; }   // last finger of a pinch or tap gesture
+  S.gest = null;
   if (!S.doc) return;
-  if (S.pendingClick && S.pendingClick.id === e.pointerId){ S.pendingClick = null; addClickPoint(toPage(e), e); return; }
+  if (S.pendingClick && S.pendingClick.id === e.pointerId){
+    const place = S.pendingClick.place; S.pendingClick = null; S.hover = null;
+    if (place) placeAt(toPage(e), e); else addClickPoint(toPage(e), e);
+    return;
+  }
   const dr = S.drag; S.drag = null; view.classList.remove('panning');
   if (dr){
     if (dr.mode === 'marquee'){ finishMarquee(dr); return; }
     if (['move','handle','rotate','moveMany'].includes(dr.mode) && dr.moved){ S.snap = null; markDirty(); updateProps(); }
-    else if (e.pointerType !== 'mouse' && (dr.mode === 'move' || dr.mode === 'pan')) checkDoubleTap(e);   // double-tap to edit text on touch screens
+    else if (dr.mode === 'pan' && trySwipe(e, dr)) return;
+    else if (e.pointerType !== 'mouse' && !(S.pencilOnly && e.pointerType === 'touch') && (dr.mode === 'move' || dr.mode === 'pan')) checkDoubleTap(e);   // double-tap to edit text on touch screens
     return;
   }
   const d = S.drawing; if (!d) return;
@@ -2496,45 +2899,60 @@ function onWheel(e){
 
 /* ---------- Touch screens and Apple Pencil ---------- */
 const BOX_TOOLS = new Set(['rect','ellipse','cloud','hlbox','whiteout','movearea']);
-function enableTouchUI(){ if (S.touchUI) return; S.touchUI = true; document.body.classList.add('touch-ui'); render(); }
+function enableTouchUI(){ if (S.touchUI) return; S.touchUI = true; document.body.classList.add('touch-ui'); updateHint(); render(); }
+const IS_PHONE = /iPhone|iPod|Android.*Mobile/.test(navigator.userAgent);
+S.pencilOnly = !IS_PHONE && settings.pencilOnly === true; S.penAt = 0;
 function noteInput(e){
   S.ptrType = e.pointerType;
   if (e.pointerType === 'touch' || e.pointerType === 'pen') enableTouchUI();
   if (e.pointerType === 'pen' && !S.penSeen){
-    S.penSeen = true; S.pencilOnly = settings.pencilOnly !== false;
-    if (S.pencilOnly) toast('✎ Pencil detected – the Pencil draws, fingers pan and zoom. Switch this with “Pencil only” in the touch bar.', 6500, 'ok');
+    S.penSeen = true;
+    if (settings.pencilOnly === undefined){   // first time a Pencil is used here: switch to it, and remember
+      S.pencilOnly = settings.pencilOnly = true; saveSettings();
+      toast('✎ Pencil only is on – your hand can rest on the screen. One finger pans, two fingers zoom.', 6500, 'ok');
+    }
   }
 }
 let tbState = '';
 function updateTouchBar(){
   if (!S.touchUI) return;
-  const tb = $('#touchBar'), d = S.drawing, sel = getSel();
+  const tb = $('#touchBar'), d = S.drawing, sel = getSel(), at = angleTarget(), locked = !!at && angleLocked(at);
   const vis = {
     undo: !!S.doc, redo: !!S.doc && S.redo.length > 0,
     finish: !!(d && CLICK_TOOLS.has(d.type) && d.pts.length > 2), cancel: !!d,
-    free: !!S.doc && (LINE_TYPES.has(S.tool) || !!(sel && LINE_TYPES.has(sel.type))),
-    square: !!S.doc && BOX_TOOLS.has(S.tool), delete: !!sel || multiOn(), pencil: !!S.penSeen,
+    angle: !!S.doc && !!at,
+    square: !!S.doc && BOX_TOOLS.has(S.tool), delete: !!sel || multiOn(), pencil: !!S.penSeen || !IS_PHONE,
     many: !!S.doc && S.tool === 'select', copy: !!sel || multiOn(), paste: !!S.doc && !!S.clip,
   };
-  const key = JSON.stringify([vis, !!S.freeAngle, !!S.squareLock, !!S.pencilOnly, !!S.multiMode, !!S.doc]);
+  const key = JSON.stringify([vis, locked, !!S.squareLock, !!S.pencilOnly, !!S.multiMode, !!S.doc]);
   if (key === tbState) return; tbState = key;
   tb.hidden = !S.doc;
   Object.entries(vis).forEach(([k, v]) => { tb.querySelector(`[data-tb="${k}"]`).hidden = !v; });
-  [['free', S.freeAngle], ['square', S.squareLock], ['pencil', S.pencilOnly], ['many', S.multiMode]].forEach(([k, on]) => { const b = tb.querySelector(`[data-tb="${k}"]`); b.classList.toggle('on', !!on); b.setAttribute('aria-pressed', on ? 'true' : 'false'); });
+  [['angle', locked], ['square', S.squareLock], ['pencil', S.pencilOnly], ['many', S.multiMode]].forEach(([k, on]) => { const b = tb.querySelector(`[data-tb="${k}"]`); b.classList.toggle('on', !!on); b.setAttribute('aria-pressed', on ? 'true' : 'false'); });
+  tb.querySelector('[data-tb="pencil"]').textContent = S.pencilOnly ? '✎ Pencil only' : '☝ Finger draws';
 }
 function touchBarAction(k){
   if (k === 'undo') undo();
   else if (k === 'redo') redo();
   else if (k === 'finish') finishClickShape();
   else if (k === 'cancel') cancelDrawing();
-  else if (k === 'free'){ S.freeAngle = !S.freeAngle; toast(S.freeAngle ? 'Free angle on – lines follow your finger exactly.' : 'Lines snap to 0° / 45° / 90° again.', 2500); }
   else if (k === 'square'){ S.squareLock = !S.squareLock; }
   else if (k === 'delete') deleteSel();
   else if (k === 'copy') copySel();
   else if (k === 'paste') pasteClip(null);
   else if (k === 'many'){ S.multiMode = !S.multiMode; toast(S.multiMode ? 'Select many: tap markups to add or remove them, or drag on empty space to draw a box round them. Two fingers still pan.' : 'Select many off.', 4000); }
-  else if (k === 'pencil'){ S.pencilOnly = !S.pencilOnly; settings.pencilOnly = S.pencilOnly; saveSettings(); toast(S.pencilOnly ? 'Pencil only: the Pencil draws, fingers pan and zoom.' : 'Fingers draw as well as the Pencil.', 3000); }
+  else if (k === 'pencil'){ S.pencilOnly = !S.pencilOnly; settings.pencilOnly = S.pencilOnly; saveSettings(); toast(S.pencilOnly ? '✎ Pencil only: hands never draw or move anything. One finger pans, two fingers zoom.' : '☝ Fingers draw as well as the Pencil.', 3500); }
   render();
+}
+/* 45°/90° button: tap to keep it on or off, or hold it with the other hand while drawing (like holding Alt) */
+function bindAngleButton(){
+  const b = $('[data-tb="angle"]'); let t0 = 0;
+  const refresh = () => { if ((S.drawing || (S.drag && S.drag.mode === 'handle')) && S.lastMove) onMove(Object.assign({}, S.lastMove, {_synthetic:true})); render(); };
+  const end = tap => { if (!S.angleHold) return; S.angleHold = false; if (tap && performance.now() - t0 < 300 && angleTarget()) toggleAngleLock(angleTarget()); refresh(); };
+  b.addEventListener('pointerdown', e => { e.preventDefault(); t0 = performance.now(); S.angleHold = true; try { b.setPointerCapture(e.pointerId); } catch (err) {} refresh(); });
+  b.addEventListener('pointerup', () => end(true)); b.addEventListener('pointercancel', () => end(false)); b.addEventListener('lostpointercapture', () => end(false));
+  b.addEventListener('contextmenu', e => e.preventDefault());
+  b.addEventListener('click', e => { if (e.detail === 0 && angleTarget()) toggleAngleLock(angleTarget()); });   // keyboard
 }
 
 /* ---------- Move part of drawing ---------- */
@@ -2633,6 +3051,7 @@ function updateProps(){
   if (sel && sel.type === 'sym'){ show.add('tag'); if (document.activeElement !== $('#pTag')) $('#pTag').value = sel.tag || ''; }
   $('#pAngleWrap').hidden = !(sel && ROT_TYPES.has(sel.type));
   syncAngle();
+  { const at = S.doc && angleTarget(); if (at){ show.add('angle'); const on = lockSetting(at); $('#pAngleLock').classList.toggle('on', on); $('#pAngleLock').setAttribute('aria-pressed', on); } }
   $$('#props .prop').forEach(el => el.hidden = !show.has(el.dataset.p));
   renderLayers();
   $('#propHint').textContent = !t ? (S.tool === 'select' ? 'Select a markup to change its colour, size or text.' : S.tool === 'calibrate' ? 'Drag along a known dimension.' : '') : (sel && sel.type === 'patch' ? 'Drag to reposition the moved area. Delete to put it back.' : '');
@@ -2823,21 +3242,24 @@ function setScale(mm, lbl, ratio){
 function buildThumbs(){
   const el = $('#thumbs'); el.innerHTML = '';
   S.doc.pages.forEach((p, i) => {
-    const b = document.createElement('button'); b.className = 'thumb'; b.dataset.i = i;
+    const b = document.createElement('button'); b.className = 'thumb'; b.dataset.i = i; b.draggable = true;
     b.innerHTML = `<canvas></canvas><span>Page ${i+1}<b class="cnt"></b></span>`;
     b.onclick = () => gotoPage(i);
     el.appendChild(b);
   });
-  (async () => { for (let i = 0; i < S.doc.pages.length; i++) await renderThumb(i); })();
+  const pages = S.doc.pages;
+  (async () => { for (let i = 0; i < pages.length && S.doc && S.doc.pages === pages; i++) await renderThumb(i); })();
   updateThumbCounts();
 }
 async function renderThumb(i){
-  const doc = S.doc, p = doc.pages[i], btn = $(`.thumb[data-i="${i}"]`); if (!btn) return;
+  const doc = S.doc, p = doc && doc.pages[i], btn = $(`.thumb[data-i="${i}"]`); if (!p || !btn) return;
   try {
+    if (p._thumb && p._thumbRot === p.rot){ btn.querySelector('canvas').replaceWith(p._thumb); return; }
     const sc = 180 / Math.max(PW(p), PH(p));
     const cv = await renderPageCanvas(i, sc);
-    if (S.doc !== doc) return;
-    const old = btn.querySelector('canvas'); cv.style.width = Math.round(cv.width) + 'px'; old.replaceWith(cv);
+    if (S.doc !== doc || doc.pages[i] !== p) return;
+    cv.style.width = Math.round(cv.width) + 'px'; p._thumb = cv; p._thumbRot = p.rot;
+    if (btn.isConnected) btn.querySelector('canvas').replaceWith(cv);
   } catch (e) { console.warn(e); }
 }
 function updateThumbCounts(){ if (!S.doc) return; S.doc.pages.forEach((p, i) => { const el = $(`.thumb[data-i="${i}"] .cnt`); if (el) el.textContent = p.anns.length ? ` · ${p.anns.length} markup${p.anns.length > 1 ? 's' : ''}` : ''; }); }
@@ -2845,7 +3267,9 @@ function gotoPage(i){
   if (!S.doc || i < 0 || i >= S.doc.pages.length) return;
   commitEditor(); cancelDrawing();
   S.doc.pages.forEach((p, j) => { if (j !== i && p.bg){ p.bg.width = 0; p.bg = null; } });
-  S.cur = i; S.sel = null; fitPage(); updateAll();
+  const a = cur(), b = S.doc.pages[i], same = a && Math.abs(PW(a) - PW(b)) < PW(b)*0.01 && Math.abs(PH(a) - PH(b)) < PH(b)*0.01;
+  const zoomed = same && i !== S.cur && Math.abs(S.zoom/fitZoom(a) - 1) > 0.02;   // same size page: stay zoomed in on the same spot
+  S.cur = i; S.sel = null; if (!zoomed) fitPage(); updateAll();
 }
 async function rotatePage(){
   const page = cur(); if (!page) return;
@@ -2921,7 +3345,7 @@ function setIdsShown(on){
   setDirty(true); scheduleAutosave(); syncIdsUI(); render();
   toast(on ? 'Symbol tags and the component schedule are shown.' : 'Symbol tags and the component schedule are hidden on every page (and in exports). Turn them back on with “Tags” at the bottom.', 4000, 'ok');
 }
-function updateHint(){ $('#hint').textContent = S.doc ? (HINTS[S.tool] || '') : ''; }
+function updateHint(){ $('#hint').textContent = S.doc ? ((S.touchUI && TOUCH_HINTS[S.tool]) || HINTS[S.tool] || '') : ''; }
 
 /* ---------- Modal / toast / busy ---------- */
 let modalEl = null;
@@ -2984,7 +3408,14 @@ function openSettings(){
   modal('Settings', `
     <label class="field"><span>Your initials (for stamps &amp; footer)</span><input type="text" id="sInit" maxlength="12" value="${esc(settings.initials)}"></label>
     <label class="check"><input type="checkbox" id="sFooter" ${settings.footer ? 'checked' : ''}> Add ADI markup stamp (name, date, initials) to pages by default</label>
-    <label class="check"><input type="checkbox" id="sAngle" ${settings.angleSnap !== false ? 'checked' : ''}> Straight lines snap to 0° / 45° / 90° (hold Alt for any angle)</label>
+    <div class="field"><span>Drawing lines</span>
+      <label class="check"><input type="checkbox" id="sAngle" ${settings.lineLock ? 'checked' : ''}> Lock lines to 45° / 90° (otherwise any angle – hold Alt to lock)</label>
+      <label class="check"><input type="checkbox" id="sPipe" ${settings.pipeLock !== false ? 'checked' : ''}> Lock pipes to 45° / 90° (hold Alt for any angle)</label>
+      <label class="check"><input type="checkbox" id="sAssist" ${settings.angleAssist !== false ? 'checked' : ''}> Click into place when a line is nearly level, upright or at 45°</label></div>
+    <div class="field"><span>iPad and Apple Pencil</span>
+      <label class="check"><input type="checkbox" id="sPencil" ${S.pencilOnly ? 'checked' : ''}> Pencil only – hands never draw, select or move anything</label>
+      <label class="check"><input type="checkbox" id="sFinger" ${settings.fingerIgnore ? 'checked' : ''}> In Pencil only, ignore single fingers completely (two fingers still pan and zoom)</label>
+      <label class="check"><input type="checkbox" id="sPress" ${settings.pressure ? 'checked' : ''}> Freehand lines get thicker when you press harder</label></div>
     <label class="field"><span>Default units</span><select id="sUnits"><option value="mm">Millimetres (mm)</option><option value="m">Metres (m)</option></select></label>
     <div class="field"><span>Company logo (header, footer stamp)</span>
       <div class="row" style="margin:0"><input type="file" id="sLogo" accept="image/png,image/jpeg,image/svg+xml" style="flex:1;min-width:0">${settings.logo ? '<button class="btn danger" id="sLogoClear">Remove</button>' : ''}</div></div>
@@ -2994,7 +3425,8 @@ function openSettings(){
       <div class="row" style="margin:0"><span class="muted" style="flex:1">The installed app updates itself automatically. When a drawing is open you'll be asked first.</span><button class="btn" id="sCheckUpd">Check now</button></div></div>
     <p class="muted">Settings are stored in this browser on this computer.</p>`,
     [{label:'Cancel', fn: () => true}, {label:'Save settings', cls:'primary', fn: () => {
-      settings.initials = $('#sInit').value.trim(); settings.footer = $('#sFooter').checked; settings.angleSnap = $('#sAngle').checked; settings.units = $('#sUnits').value;
+      settings.initials = $('#sInit').value.trim(); settings.footer = $('#sFooter').checked; settings.lineLock = $('#sAngle').checked; settings.pipeLock = $('#sPipe').checked; settings.angleAssist = $('#sAssist').checked; settings.fingerIgnore = $('#sFinger').checked; settings.pressure = $('#sPress').checked;
+      if ($('#sPencil').checked !== S.pencilOnly) S.pencilOnly = settings.pencilOnly = $('#sPencil').checked; settings.units = $('#sUnits').value;
       $$('[data-lc]').forEach(el => settings.legend[+el.dataset.lc].c = el.value);
       $$('[data-ll]').forEach(el => settings.legend[+el.dataset.ll].label = el.value.trim());
       saveSettings(); buildSwatches();
@@ -3065,8 +3497,8 @@ function loadImageEl(bytes, mime){
   });
 }
 /* Canvas → bytes, shrinking very large images so every device can handle them */
-async function canvasToEmbeddable(src, w, h, jpeg){
-  const k = Math.min(1, Math.sqrt(MAX_IMG_PX / (w*h)));
+async function canvasToEmbeddable(src, w, h, jpeg, max = MAX_IMG_PX){
+  const k = Math.min(1, Math.sqrt(max / (w*h)));
   const cv = document.createElement('canvas'); cv.width = Math.max(1, Math.round(w*k)); cv.height = Math.max(1, Math.round(h*k));
   const c = cv.getContext('2d');
   if (jpeg){ c.fillStyle = '#fff'; c.fillRect(0, 0, cv.width, cv.height); }
@@ -3129,42 +3561,31 @@ async function openImagesAsDocument(files){
   } catch (e) { console.error(e); toast('Could not open those images: ' + (e.message || e), 6000, 'err'); }
   finally { hideBusy(); }
 }
-/* Insert one page per image after the current page of the open PDF */
+/* Insert one page per image after the current page */
 async function appendImagePages(files){
   files = sortByName(files);
-  const d = S.doc;
-  if (!files.length || !d) return;
-  if (d.type !== 'pdf'){ return openImagesAsDocument(files); }
-  commitEditor(); cancelDrawing();
-  const at = S.cur + 1;
-  try {
-    const {PDFDocument} = PDFLib, out = await PDFDocument.load(d.bytes, {ignoreEncryption:true});
-    const {sizes, skipped} = await addImagePagesToPdf(out, files, at);
-    if (!sizes.length){ reportSkipped(skipped); return; }
+  if (!files.length || !S.doc) return;
+  const at = S.cur + 1; let res = null;
+  const r = await changePages('Adding images…', 'Could not add the images', async (out, pages) => {
+    res = await addImagePagesToPdf(out, files, at);
+    if (!res.sizes.length) return null;
     showBusy('Updating pages…');
-    d.bytes = await out.save();
-    S.pdf = await pdfjsLib.getDocument({data: d.bytes.slice()}).promise;
-    d.pages.splice(at, 0, ...sizes.map(([w, h]) => newPage(w, h)));
-    S.undo = []; S.redo = []; updateUndoBtns();
-    setDirty(true); scheduleAutosave();
-    buildThumbs(); gotoPage(at);
-    if (skipped.length) reportSkipped(skipped);
-    else toast(`✓ ${sizes.length} image page${sizes.length > 1 ? 's' : ''} added after page ${at}.`, 5000, 'ok');
-  } catch (e) { console.error(e); toast('Could not add the images: ' + (e.message || e), 6000, 'err'); }
-  finally { hideBusy(); }
+    pages.splice(at, 0, ...res.sizes.map(([w, h]) => newPage(w, h))); return at;
+  });
+  if (res && res.skipped.length) reportSkipped(res.skipped);
+  else if (r != null) toast(`✓ ${res.sizes.length} image page${res.sizes.length > 1 ? 's' : ''} added after page ${at}.`, 5000, 'ok');
 }
 /* Images chosen or dropped while a drawing is open: ask what to do with them */
 function chooseImageAction(files){
-  const n = files.length, pdf = S.doc.type === 'pdf';
+  const n = files.length;
   return new Promise(res => {
     const btns = [{label:'Cancel', fn: () => { res(null); }}];
     btns.push({label:'Open as new document', fn: () => { res('new'); }});
     if (n === 1) btns.push({label:'Place on this page', fn: () => { res('place'); }});
-    if (pdf) btns.push({label: n === 1 ? 'Add as new page' : `Add as ${n} new pages`, cls:'primary', fn: () => { res('append'); }});
-    else btns[btns.length - 1].cls = 'primary';
+    btns.push({label: n === 1 ? 'Add as new page' : `Add as ${n} new pages`, cls:'primary', fn: () => { res('append'); }});
     const msg = n === 1 ? 'Place this image on the current page, add it as a page of its own, or open it as a new document?'
       : `Add each of the ${n} images as its own page after page ${S.cur + 1}, or open them as a new document with one page per image?`;
-    modal(n === 1 ? 'Image dropped' : `${n} images`, `<p style="margin:0">${esc(msg)}</p>${pdf ? '' : '<p class="muted" style="margin:8px 0 0">Image pages can be added to PDFs and blank canvases. This drawing is an image, so they open as a new document.</p>'}`, btns);
+    modal(n === 1 ? 'Image dropped' : `${n} images`, `<p style="margin:0">${esc(msg)}</p>`, btns);
     modalEl._onClose = () => res(null);
   });
 }
@@ -3564,9 +3985,9 @@ document.addEventListener('keydown', e => {
   if (KEYMAP[k]) setTool(KEYMAP[k]);
 });
 function altChanged(e){
-  if (!S.doc || e.key !== 'Alt') return;
-  e.preventDefault();   // stop the browser menu bar taking focus on Windows
-  if ((S.drawing || (S.drag && S.drag.mode === 'handle')) && S.lastMove) onMove(Object.assign({}, S.lastMove, {altKey: e.type === 'keydown', _synthetic: true}));
+  if (!S.doc || (e.key !== 'Alt' && e.key !== 'Shift')) return;
+  if (e.key === 'Alt') e.preventDefault();   // stop the browser menu bar taking focus on Windows
+  if ((S.drawing || (S.drag && S.drag.mode === 'handle')) && S.lastMove) onMove(Object.assign({}, S.lastMove, {altKey: e.altKey, shiftKey: e.shiftKey, _synthetic: true}));
 }
 document.addEventListener('keydown', altChanged);
 document.addEventListener('keyup', altChanged);
@@ -3622,7 +4043,7 @@ function onUpdateFound(){
 async function applyUpdate(){
   $('#updNow').disabled = true; $('#updNow').textContent = 'Updating…';
   try {
-    if (S.doc){ commitEditor(); await idbSet('autosave', buildProject(true)); sessionStorage.setItem('adi-restore-after-update', '1'); }
+    if (S.doc){ commitEditor(); await flushAutosave(true); sessionStorage.setItem('adi-restore-after-update', S.doc.id); }
   } catch (e) { console.warn(e); }
   S.dirty = false;
   if (PWA.reg && PWA.reg.waiting) PWA.reg.waiting.postMessage('SKIP_WAITING');
@@ -3631,7 +4052,7 @@ async function applyUpdate(){
 /* Files opened with the installed app ("Open with ADI Markup") */
 function setupLaunchQueue(){
   if (!('launchQueue' in window)) return;
-  window.launchQueue.setConsumer(async params => { if (params.files && params.files.length) openFile(await params.files[0].getFile()); });
+  window.launchQueue.setConsumer(async params => { if (params.files && params.files.length) handleFiles(await Promise.all(params.files.map(f => f.getFile()))); });
 }
 
 /* ---------- Wire up UI ---------- */
@@ -3646,7 +4067,7 @@ function init(){
   canvas.addEventListener('pointerdown', onDown);
   canvas.addEventListener('pointermove', onMove);
   canvas.addEventListener('pointerup', onUp);
-  canvas.addEventListener('pointercancel', onUp);
+  canvas.addEventListener('pointercancel', onCancel);
   canvas.addEventListener('dblclick', onDbl);
   canvas.addEventListener('pointerenter', () => { S.overCanvas = true; });
   canvas.addEventListener('pointerleave', () => { S.overCanvas = false; });
@@ -3654,14 +4075,15 @@ function init(){
   canvas.addEventListener('contextmenu', e => e.preventDefault());
   view.addEventListener('wheel', onWheel, {passive:false});
   view.tabIndex = -1;
-  let lastTop = view.getBoundingClientRect().top;
-  new ResizeObserver(() => { const t = view.getBoundingClientRect().top; if (S.doc && t !== lastTop) S.oy += lastTop - t; lastTop = t; draw(); }).observe(view);
+  let lastTop = view.getBoundingClientRect().top, fitted = window.innerWidth;
+  new ResizeObserver(() => { const t = view.getBoundingClientRect().top; const turned = window.innerWidth !== fitted; if (S.doc && turned && S.fitOn) fitPage();   /* iPad turned round */
+     else if (S.doc && t !== lastTop) S.oy += lastTop - t; fitted = window.innerWidth; lastTop = t; draw(); }).observe(view);
 
   $('#btnOpen').onclick = $('#btnOpen2').onclick = () => $('#fileOpen').click();
   $('#btnNew').onclick = openNewDialog;
   $('#btnBlank2').onclick = openNewDialog;
   $('#fileOpen').onchange = e => { const f = [...e.target.files]; e.target.value = ''; handleFiles(f); };
-  $('#fileImagePages').onchange = e => { const f = [...e.target.files]; e.target.value = ''; if (!f.length || !S.doc) return; if (S.doc.type === 'pdf') appendImagePages(f); else chooseImageAction(f).then(a => a === 'place' ? insertImageFile(f[0]) : a === 'new' && openImagesAsDocument(f)); };
+  $('#fileImagePages').onchange = e => { const f = [...e.target.files]; e.target.value = ''; appendImagePages(f); };
   $('#fileImage').onchange = e => { insertImageFile(e.target.files[0]); e.target.value = ''; };
   $('#btnSave').onclick = openSaveDialog;
   $('#btnUndo').onclick = undo; $('#btnRedo').onclick = redo;
@@ -3703,6 +4125,7 @@ function init(){
   $$('[data-rot]').forEach(b => b.onclick = () => rotateSelBy(+b.dataset.rot));
   $('#pAngle').addEventListener('change', e => setSelAngle(parseFloat(e.target.value)));
   $('#pAngle').addEventListener('keydown', e => e.stopPropagation());
+  $('#pAngleLock').onclick = () => { const t = angleTarget(); if (t) toggleAngleLock(t); };
   $('#btnDel').onclick = deleteSel; $('#btnDup').onclick = duplicateSel; $('#btnCopy').onclick = () => copySel(); $('#btnPaste').onclick = () => pasteClip(null); $('#btnFront').onclick = bringFront;
   $('#sigNew').onclick = openSignatureModal;
   S.sym = 'iso'; S.symRot = 0; S.symSize = 1;
@@ -3759,6 +4182,21 @@ function init(){
   $('#btnAddPage').onclick = $('#pgAdd').onclick = () => S.doc ? addBlankPage() : toast('Open a drawing or start a blank canvas first.');
   $('#btnAddImgPages').onclick = () => S.doc ? $('#fileImagePages').click() : $('#fileOpen').click();
   $('#btnDelPage').onclick = deletePage;
+  $('#btnPgUp').onclick = () => movePage(S.cur, S.cur - 1); $('#btnPgDn').onclick = () => movePage(S.cur, S.cur + 1);
+  { // drag page pictures to reorder them
+    const th = $('#thumbs'); let from = -1, to = -1;
+    const clear = () => $$('.thumb').forEach(b => b.classList.remove('drop-above', 'drop-below'));
+    th.addEventListener('dragstart', e => { const b = e.target.closest('.thumb'); if (!b) return; from = +b.dataset.i; e.dataTransfer.effectAllowed = 'move'; e.dataTransfer.setData('text/plain', 'Page ' + (from + 1)); });
+    th.addEventListener('dragover', e => {
+      if (from < 0) return; e.preventDefault(); e.stopPropagation(); clear();
+      const b = e.target.closest('.thumb'); if (!b) return;
+      const r = b.getBoundingClientRect(), below = e.clientY > r.top + r.height/2; to = +b.dataset.i + (below ? 1 : 0); b.classList.add(below ? 'drop-below' : 'drop-above');
+    });
+    th.addEventListener('dragenter', e => { if (from >= 0) e.stopPropagation(); });
+    th.addEventListener('dragleave', e => { if (from >= 0) e.stopPropagation(); });
+    th.addEventListener('drop', e => { if (from < 0) return; e.preventDefault(); e.stopPropagation(); clear(); const f = from; from = -1; if (to >= 0) movePage(f, to > f ? to - 1 : to); to = -1; });
+    th.addEventListener('dragend', () => { from = to = -1; clear(); });
+  }
 
   // tabs
   $$('.tabs button').forEach(b => b.onclick = () => { $$('.tabs button').forEach(x => x.classList.toggle('on', x === b)); $$('.tab').forEach(t => t.hidden = t.id !== 'tab-' + b.dataset.tab); });
@@ -3785,23 +4223,33 @@ function init(){
   // restore last session (automatically straight after an app update)
   (async () => {
     try {
-      const pj = await idbGet('autosave');
-      let afterUpdate = false; try { afterUpdate = sessionStorage.getItem('adi-restore-after-update') === '1'; sessionStorage.removeItem('adi-restore-after-update'); } catch (e) {}
-      if (pj && pj.source && afterUpdate){ await loadProject(pj, true); toast('✓ ADI Markup has been updated – your drawing has been reopened.', 6000, 'ok'); return; }
-      if (pj && pj.source){
-        $('#restoreBox').hidden = false;
-        const when = new Date(pj.savedAt);
-        $('#btnRestore').textContent = `Restore “${pj.name}” (${when.toLocaleDateString('en-GB')} ${when.toLocaleTimeString('en-GB', {hour:'2-digit', minute:'2-digit'})})`;
-        $('#btnRestore').onclick = () => loadProject(pj, true).catch(err => toast('Could not restore: ' + err.message));
-      }
+      let after = null; try { after = sessionStorage.getItem('adi-restore-after-update'); sessionStorage.removeItem('adi-restore-after-update'); } catch (e) {}
+      const old = await adoptOldBackup(); if (after === '1') after = old;
+      if (after){ await openRecent(after); toast('✓ ADI Markup has been updated – your drawing has been reopened.', 6000, 'ok'); }
+      await showRecents();
     } catch (e) { /* storage unavailable */ }
   })();
+  $('#recentList').addEventListener('click', e => {
+    const x = e.target.closest('[data-recdel]'), b = e.target.closest('[data-rec]');
+    if (x) ask('Remove this drawing?', 'This deletes the automatic backup from this device. Files you have saved are not affected.', 'Remove', 'Keep').then(ok => { if (ok) removeRecent(x.dataset.recdel); });
+    else if (b) openRecent(b.dataset.rec).catch(err => toast('Could not open it: ' + err.message, 5000, 'err'));
+  });
+  // Switching apps on an iPad can close this page without warning, so back up straight away
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') flushAutosave(); });
+  window.addEventListener('pagehide', () => flushAutosave());
   $('#updNow').onclick = applyUpdate;
   $('#updLater').onclick = () => { $('#updateBar').hidden = true; setTimeout(() => { PWA.found = false; }, 2*60*60*1000); };
   setupPWA(); setupLaunchQueue();
-  $('#touchBar').addEventListener('click', e => { const b = e.target.closest('[data-tb]'); if (b) touchBarAction(b.dataset.tb); });
+  $('#touchBar').addEventListener('click', e => { const b = e.target.closest('[data-tb]'); if (b && b.dataset.tb !== 'angle') touchBarAction(b.dataset.tb); });
+  bindAngleButton();
+  // A palm resting on the buttons while the Pencil is drawing must not press them
+  let palmPress = false;
+  document.addEventListener('pointerdown', e => { palmPress = S.penDown && performance.now() - S.penAt < 5000 && e.pointerType === 'touch' && e.target !== canvas && !e.target.closest('[data-tb="angle"]'); }, true);
+  document.addEventListener('click', e => { if (palmPress){ palmPress = false; e.preventDefault(); e.stopPropagation(); } }, true);
   canvas.addEventListener('pointerup', () => { if (editor && document.activeElement !== editor.ta) editor.ta.focus({preventScroll:true}); });   // iOS opens the keyboard only from a tap
   document.addEventListener('gesturestart', e => e.preventDefault());   // stop Safari zooming the whole page on pinch
+  // iPhone and iPad zoom the whole page when a small text box is tapped; this stops that (pinching the drawing still works)
+  if (IS_IOS) $('meta[name=viewport]').content = 'width=device-width, initial-scale=1, maximum-scale=1';
   if (window.matchMedia && matchMedia('(pointer: coarse)').matches) enableTouchUI();
   setTool('select'); updateAll();
 }
